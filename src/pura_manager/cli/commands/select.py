@@ -2,10 +2,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 
 from cyclopts import App, Parameter
+from music_manager_runtime.config import FrozenModel
 
 from pura_manager.cli.context import AppContext
 from pura_manager.cli.render import album_line, totals_line
-from pura_manager.config.model import FrozenModel
 from pura_manager.selection.rules import rule_from_specifiers
 from pura_manager.selection.service import SelectionService
 

@@ -20,7 +20,8 @@ from tests.transform.media import jpeg
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
 
-    from pura_manager.config.toml import TomlTable
+    from music_manager_runtime.config import TomlTable
+
     from pura_manager.devices.device import SyncOutcome
 
 UNKNOWN = "unknown model 'ipod'; known: shanling-m0-pura, fake-player"

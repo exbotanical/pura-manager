@@ -5,7 +5,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
     from pathlib import PurePosixPath
 
-    from pura_manager.config.toml import TomlTable
+    from music_manager_runtime.config import TomlTable
 
 
 @dataclass(frozen=True, slots=True)

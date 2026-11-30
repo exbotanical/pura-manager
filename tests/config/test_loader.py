@@ -1,13 +1,9 @@
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import pytest
 from music_manager_runtime.errors import ConfigError
 
-from pura_manager.config.loader import deep_merge, load_settings
-
-if TYPE_CHECKING:
-    from pura_manager.config.toml import TomlTable
+from pura_manager.config.loader import load_settings
 
 HOME = Path.home()
 VALID = '[card]\nuuid = "9C33-6BBD"\n'
@@ -86,16 +82,3 @@ def test_absent_optional_file_names_the_path_and_the_key(tmp_path: Path) -> None
         True,
         False,
     )
-
-
-@pytest.mark.parametrize(
-    ("base", "override", "expected"),
-    [
-        ({"a": {"b": 1, "c": 2}}, {"a": {"b": 3}}, {"a": {"b": 3, "c": 2}}),
-        ({"a": {"b": 1}}, {"a": 5}, {"a": 5}),
-        ({"a": [1, 2]}, {"a": [3]}, {"a": [3]}),
-        ({}, {"x": "y"}, {"x": "y"}),
-    ],
-)
-def test_deep_merge(base: TomlTable, override: TomlTable, expected: TomlTable) -> None:
-    assert deep_merge(base, override) == expected

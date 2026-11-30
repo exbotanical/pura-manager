@@ -1,18 +1,17 @@
-from pathlib import Path, PurePosixPath
-from typing import Annotated, ClassVar, Literal
+from pathlib import PurePosixPath
+from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from music_manager_runtime.config import (
+    AbsolutePath,
+    FrozenModel,
+    LoggingSettings,
+    OutputSettings,
+    ResourceSettings,
+)
+from pydantic import AfterValidator, Field
 
 from pura_manager.devices.registry import find_device, known_models
 from pura_manager.exfat.names import validate_component
-
-
-def _expand_absolute(path: Path) -> Path:
-    expanded = path.expanduser()
-    if not expanded.is_absolute():
-        message = "must be an absolute path"
-        raise ValueError(message)
-    return expanded
 
 
 def _card_relative(path: str) -> str:
@@ -54,15 +53,10 @@ def _nonempty_keys(replace: dict[str, str]) -> dict[str, str]:
     return replace
 
 
-type AbsolutePath = Annotated[Path, AfterValidator(_expand_absolute)]
 type CardRelativePath = Annotated[str, AfterValidator(_card_relative)]
 type CardUuid = Annotated[str, Field(pattern=r"^[0-9A-F]{4}-[0-9A-F]{4}$")]
 type FieldType = Literal["int", "float", "bool", "date"]
 type Positive = Annotated[int, Field(gt=0)]
-
-
-class FrozenModel(BaseModel):
-    model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True, extra="forbid")
 
 
 class LibrarySettings(FrozenModel):
@@ -96,25 +90,6 @@ class TransformSettings(FrozenModel):
 
 class NameSettings(FrozenModel):
     replace: Annotated[dict[str, str], AfterValidator(_nonempty_keys)]
-
-
-IoClass = Literal["none", "best-effort", "idle"]
-
-
-class ResourceSettings(FrozenModel):
-    workers: Annotated[int, Field(ge=0)]
-    nice: Annotated[int, Field(ge=-20, le=19)]
-    io_class: IoClass
-
-
-class LoggingSettings(FrozenModel):
-    level: Literal["DEBUG", "INFO", "WARNING", "ERROR"]
-    max_bytes: Positive
-    backup_count: Annotated[int, Field(ge=0)]
-
-
-class OutputSettings(FrozenModel):
-    heartbeat_seconds: Annotated[float, Field(gt=0)]
 
 
 class DeviceSettings(FrozenModel):

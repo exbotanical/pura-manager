@@ -1,13 +1,12 @@
-import logging
 import sys
-import time
 from contextlib import nullcontext
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 
-from cyclopts import CycloptsError, Parameter
-from music_manager_runtime.errors import AppError, ConfigError
+from cyclopts import Parameter
+from music_manager_runtime.cli import Invoker, run_meta, write_notice
+from music_manager_runtime.errors import ConfigError
 from music_manager_runtime.logs import LoggingSession, RedactingFilter
 from music_manager_runtime.priority import lower_priority
 from music_manager_runtime.processes import ChildRegistry, SubprocessRunner
@@ -15,18 +14,16 @@ from music_manager_runtime.signals import ShutdownController
 from rich.console import Console
 
 from pura_manager.cli.app import app
-from pura_manager.cli.context import AppContext, write_notice
-from pura_manager.cli.exit_codes import EXIT_CODES, ExitCode
+from pura_manager.cli.context import AppContext
+from pura_manager.cli.exit_codes import EXIT_CODES
 from pura_manager.config.loader import load_settings
 from pura_manager.dirs import APP_NAME, PuraManagerDirs
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Sequence
     from contextlib import AbstractContextManager
 
     from pura_manager.config.model import Settings
-
-log = logging.getLogger(__name__)
 
 CONTEXT_PARAMETER = "ctx"
 DRAIN_NOTICE = "finishing the current file; press Ctrl+C again to abort"
@@ -73,30 +70,26 @@ def launch(
     )
     with context.shutdown.installed(), _logging(loaded, dirs), context:
         injected = {CONTEXT_PARAMETER: context} if CONTEXT_PARAMETER in ignored else {}
-        return invoke(
+        return invoker(context).invoke(
             lambda: command(*bound.args, **bound.kwargs, **injected),  # pyright: ignore[reportAny]
             tokens,
-            context,
         )
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    # cyclopts exits with the ExitCode that ``launch`` returns.
-    try:
-        app.meta(
-            sys.argv[1:] if argv is None else argv,
-            exit_on_error=False,
-            result_action="sys_exit",
-        )
-    except CycloptsError:
-        sys.exit(ExitCode.USAGE)
-    except AppError as error:
-        write_notice(Console(stderr=True, soft_wrap=True), str(error))
-        sys.exit(EXIT_CODES.code_for(error))
+    notices = Console(stderr=True, soft_wrap=True)
+    arguments = sys.argv[1:] if argv is None else argv
+    sys.exit(
+        run_meta(app, arguments, codes=EXIT_CODES, notices=notices, prefix=APP_NAME)
+    )
+
+
+def invoker(context: AppContext) -> Invoker:
+    return Invoker(EXIT_CODES, context.notify, context.dirs.log_file, context.shutdown)
 
 
 def shutdown_controller(notices: Console) -> ShutdownController:
-    shutdown = ShutdownController(partial(write_notice, notices))
+    shutdown = ShutdownController(partial(write_notice, notices, APP_NAME))
     shutdown.drain_notice = DRAIN_NOTICE
     return shutdown
 
@@ -117,31 +110,3 @@ def _logging(
     if isinstance(loaded, ConfigError):
         return nullcontext()
     return LoggingSession(loaded.logging, dirs.log_file, RedactingFilter())
-
-
-def invoke(
-    command: Callable[[], object], tokens: Sequence[str], context: AppContext
-) -> int:
-    started = time.monotonic()
-    log.info("start %s", list(tokens))
-    code: int
-    try:
-        result = command()
-        code = result if isinstance(result, ExitCode) else ExitCode.OK
-        if code == ExitCode.OK and (stopped := context.shutdown.stop_error()):
-            code = EXIT_CODES.code_for(stopped)
-    except AppError as error:
-        context.notify(str(error))
-        code = EXIT_CODES.code_for(error)
-    except OSError as error:
-        context.notify(str(error))
-        code = ExitCode.FAILURE
-    except Exception as error:
-        log.exception("unexpected error")
-        name = type(error).__name__
-        context.notify(
-            f"unexpected {name}; its traceback is in {context.dirs.log_file}"
-        )
-        code = ExitCode.FAILURE
-    log.info("exit %d after %.3f s", code, time.monotonic() - started)
-    return code

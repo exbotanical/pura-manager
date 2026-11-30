@@ -13,7 +13,7 @@ from pura_manager.adapters.kernel import syncfs
 from pura_manager.card.identity import LSBLK
 from pura_manager.card.manifest import Deleted, ManifestStore, Restamped
 from pura_manager.cli.context import AppContext
-from pura_manager.cli.main import invoke
+from pura_manager.cli.main import invoker
 from pura_manager.config.loader import load_settings
 from tests.beets_fixture import AlbumSpec, TrackSpec
 from tests.cli.harness import CARD_UUID, Environment, Result, make_environment
@@ -108,7 +108,7 @@ class CardEnvironment:
     ) -> Result:
         ctx = context or self.context()
         with ctx:
-            code = invoke(lambda: command(ctx), ["test"], ctx)
+            code = invoker(ctx).invoke(lambda: command(ctx), ["test"])
         return Result(code, _text(ctx.output), _text(ctx.notices))
 
     def select(self, capsys: pytest.CaptureFixture[str], *arguments: str) -> None:

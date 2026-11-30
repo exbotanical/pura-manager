@@ -74,7 +74,7 @@ ignore = [
 # pydantic and cyclopts read these annotations at runtime.
 runtime-evaluated-base-classes = [
   "pydantic.BaseModel",
-  "pura_manager.config.model.FrozenModel",
+  "music_manager_runtime.config.FrozenModel",
 ]
 runtime-evaluated-decorators = [
   "cyclopts.App.default",

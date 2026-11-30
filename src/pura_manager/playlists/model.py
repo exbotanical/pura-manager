@@ -1,9 +1,9 @@
 import shlex
 from typing import Annotated, Self
 
+from music_manager_runtime.config import FrozenModel
 from pydantic import AfterValidator, Field, model_validator
 
-from pura_manager.config.model import FrozenModel
 from pura_manager.exfat.names import validate_component
 
 PLAYLIST_SUFFIX = ".m3u"

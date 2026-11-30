@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from typing import TYPE_CHECKING, Self
 
+from music_manager_runtime.cli import write_notice
 from music_manager_runtime.lock import Flock
 from music_manager_runtime.progress import (
     HeartbeatProgress,
@@ -35,10 +36,6 @@ if TYPE_CHECKING:
     from pura_manager.config.model import Settings
     from pura_manager.dirs import PuraManagerDirs
     from pura_manager.library.reader import LibraryReader
-
-
-def write_notice(console: Console, message: str) -> None:
-    console.out(f"{APP_NAME}: {message}", highlight=False)
 
 
 def open_reader(context: AppContext) -> LibraryReader:
@@ -88,7 +85,7 @@ class AppContext:
         self.output.out(line, highlight=False)
 
     def notify(self, message: str) -> None:
-        write_notice(self.notices, message)
+        write_notice(self.notices, APP_NAME, message)
 
     def confirm(self, question: str) -> bool:
         return self.ask(self.notices, question)

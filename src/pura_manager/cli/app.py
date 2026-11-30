@@ -1,9 +1,9 @@
-from cyclopts import App, Parameter
+from music_manager_runtime.cli import CommandEntry, command_app
 
 from pura_manager.dirs import APP_NAME
 
 # (name, import path, help): each command module is imported only when it runs.
-COMMANDS: tuple[tuple[str, str, str], ...] = (
+COMMANDS: tuple[CommandEntry, ...] = (
     (
         "select",
         "pura_manager.cli.commands.select:app",
@@ -46,14 +46,8 @@ COMMANDS: tuple[tuple[str, str, str], ...] = (
     ),
 )
 
-app = App(
-    name=APP_NAME,
-    help="Copies music from a beets library onto a music player's microSD card.",
-    version_flags=(),
-    # Every command inherits this; otherwise cyclopts decodes a value that starts
-    # with [ or { as JSON when its parameter is a collection, such as a folder named
-    # "[2001] Album" for list[Path].
-    default_parameter=Parameter(json_dict=False, json_list=False),
+app = command_app(
+    APP_NAME,
+    "Copies music from a beets library onto a music player's microSD card.",
+    COMMANDS,
 )
-for name, import_path, summary in COMMANDS:
-    app.command(import_path, name=name, help=summary)
