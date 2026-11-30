@@ -51,7 +51,7 @@ class Result:
 
 @dataclass(frozen=True, slots=True)
 class Environment:
-    """A beets library, XDG directories, and a config file, all under tmp_path."""
+    """A beets library and a config file under ``root``."""
 
     root: Path
     beets: BeetsDatabase
@@ -73,13 +73,6 @@ def make_environment(
     albums: Sequence[AlbumSpec] = ALBUMS,
     real_audio: bool = False,
 ) -> Environment:
-    for variable in (
-        "XDG_CONFIG_HOME",
-        "XDG_DATA_HOME",
-        "XDG_CACHE_HOME",
-        "XDG_STATE_HOME",
-    ):
-        monkeypatch.setenv(variable, str(root / variable.lower()))
     # No external program is on PATH unless a test provides it.
     monkeypatch.setenv("PATH", fake_tools(root / "no-tools", ()))
     beets = build_library(

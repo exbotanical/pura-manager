@@ -5,7 +5,6 @@ from music_manager_runtime.errors import ConfigError
 
 from pura_manager.config.loader import load_settings
 
-HOME = Path.home()
 VALID = '[card]\nuuid = "9C33-6BBD"\n'
 
 
@@ -29,7 +28,7 @@ def test_valid_user_file_keeps_the_defaults(tmp_path: Path) -> None:
         "9C33-6BBD",
         "Music",
         "_explaylist_data",
-        HOME / ".local/share/beets/library.db",
+        Path.home() / ".local/share/beets/library.db",
         {"missing": "int"},
         "\uff0f",
     )
