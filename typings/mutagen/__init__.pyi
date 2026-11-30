@@ -1,0 +1,3 @@
+# The part of mutagen 1.48.1 that pura_manager uses; mutagen has no annotations.
+
+class MutagenError(Exception): ...

@@ -1,0 +1,96 @@
+import json
+import signal
+from pathlib import Path, PurePosixPath
+from typing import override
+
+import pytest
+
+from pura_manager.card.manifest import ManifestStore
+from pura_manager.card.writer import CardWriter
+from pura_manager.runtime.errors import AbortedError
+from pura_manager.runtime.progress import ProgressState
+from pura_manager.runtime.signals import ShutdownController
+from tests.manifest_entries import audio
+
+UUID = "9C33-6BBD"
+TARGET = PurePosixPath("Music/A/B/01 One.flac")
+
+
+class CountingProgress(ProgressState):
+    def __init__(self) -> None:
+        super().__init__()
+        self.chunks: list[int] = []
+
+    @override
+    def flushed(self, nbytes: int) -> None:
+        super().flushed(nbytes)
+        self.chunks.append(nbytes)
+
+
+def _writer(
+    card: Path, shutdown: ShutdownController, progress: ProgressState
+) -> tuple[CardWriter, ManifestStore]:
+    store = ManifestStore(card, UUID)
+    _ = store.load()
+    return CardWriter(card, store, shutdown, progress, 4096), store
+
+
+def _source(tmp_path: Path, size: int) -> Path:
+    source = tmp_path / "staged"
+    _ = source.write_bytes(bytes(range(256)) * (size // 256))
+    return source
+
+
+def test_writes_and_journals(tmp_path: Path) -> None:
+    card = tmp_path / "card"
+    card.mkdir()
+    writer, store = _writer(card, ShutdownController(lambda _: None), ProgressState())
+    source = _source(tmp_path, 10240)
+    writer.write(source, TARGET, audio(), None)
+    ops = [
+        json.loads(line)["op"] for line in store.journal_path.read_text().splitlines()
+    ]
+    assert (
+        (card / TARGET).read_bytes() == source.read_bytes(),
+        ops,
+        sorted(path.name for path in (card / TARGET).parent.iterdir()),
+        dict(store.files),
+    ) == (True, ["intent", "wrote"], ["01 One.flac"], {str(TARGET): audio()})
+
+
+def test_abort_removes_partial(tmp_path: Path) -> None:
+    card = tmp_path / "card"
+    card.mkdir()
+    shutdown = ShutdownController(lambda _: None)
+    shutdown.receive(signal.SIGINT)
+    shutdown.receive(signal.SIGINT)
+    writer, store = _writer(card, shutdown, ProgressState())
+    with pytest.raises(AbortedError):
+        writer.write(_source(tmp_path, 10240), TARGET, audio(), None)
+    assert (list((card / TARGET).parent.iterdir()), dict(store.files)) == ([], {})
+
+
+def test_progress_counts_flushed_bytes(tmp_path: Path) -> None:
+    card = tmp_path / "card"
+    card.mkdir()
+    progress = CountingProgress()
+    writer, _ = _writer(card, ShutdownController(lambda _: None), progress)
+    writer.write(_source(tmp_path, 10240), TARGET, audio(), None)
+    assert (progress.chunks, progress.snapshot().files_done) == ([4096, 4096, 2048], 1)
+
+
+def test_delete_removes_emptied_parents(tmp_path: Path) -> None:
+    card = tmp_path / "card"
+    card.mkdir()
+    writer, store = _writer(card, ShutdownController(lambda _: None), ProgressState())
+    writer.write(_source(tmp_path, 256), TARGET, audio(), None)
+    other = PurePosixPath("Music/A/keep.flac")
+    _ = (card / other).write_bytes(b"x")
+    writer.delete(TARGET, PurePosixPath("Music"))
+    assert (
+        sorted(p.name for p in (card / "Music/A").iterdir()),
+        dict(store.files),
+    ) == (
+        ["keep.flac"],
+        {},
+    )

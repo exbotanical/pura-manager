@@ -1,0 +1,44 @@
+# Every default setting. The configured device supplies card.playlist_dir,
+# card.managed_file_warning, transform.art_max_px, and further names.replace
+# entries. A user config.toml replaces any of these values and must set
+# card.uuid.
+
+[device]
+model = "shanling-m0-pura"
+
+[library]
+database = "~/.local/share/beets/library.db"
+directory = "~/Music"
+archive_subfolder = "music_archive"
+field_types = { missing = "int" }
+manager_lock = "~/.local/state/beets-manager/mutate.lock"
+
+[card]
+music_root = "Music"
+protect = ["System Volume Information", ".Trash-*"]
+write_chunk_bytes = 8388608
+
+[playlists]
+genre_min_albums = 1
+genre_name = "Genre - {genre}"
+
+[transform]
+art_jpeg_quality = 90
+
+[names]
+# Each card path component gets these replacements, longest key first, then
+# NFC: the beets path replacements, and the device's own entries.
+replace = { "\\" = "＼", ":" = "：", "?" = "？", "\"" = "＂", "*" = "＊", "<" = "＜", ">" = "＞", "|" = "｜", "/" = "／" }
+
+[resources]
+workers = 0
+nice = 19
+io_class = "idle"
+
+[logging]
+level = "INFO"
+max_bytes = 5242880
+backup_count = 5
+
+[output]
+heartbeat_seconds = 10
