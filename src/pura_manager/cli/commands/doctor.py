@@ -5,8 +5,8 @@ from typing import Annotated
 from cyclopts import App, Parameter
 
 from pura_manager.cli.context import AppContext
+from pura_manager.cli.exit_codes import ExitCode
 from pura_manager.doctor.probes import PROBES, DoctorFacts
-from pura_manager.runtime.errors import ExitCode
 
 app = App(name="doctor", help="Check the config, tools, library, locks, and card.")
 

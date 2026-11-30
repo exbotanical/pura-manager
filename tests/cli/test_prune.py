@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 from pura_manager.cli.commands.prune import prune_unmanaged
 from pura_manager.cli.commands.sync import sync
-from pura_manager.runtime.errors import ExitCode
+from pura_manager.cli.exit_codes import ExitCode
 from tests.card_snapshot import snapshot
 
 if TYPE_CHECKING:

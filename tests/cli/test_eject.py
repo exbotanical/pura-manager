@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from pura_manager.cli.commands.eject import eject
-from pura_manager.runtime.errors import ExitCode
+from pura_manager.cli.exit_codes import ExitCode
 from tests.cli.harness import CARD_UUID
 from tests.runtime.holder import FLOCK_HOLDER, hold
 

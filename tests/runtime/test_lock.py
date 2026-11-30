@@ -2,8 +2,8 @@ from typing import TYPE_CHECKING
 
 import filelock
 import pytest
+from music_manager_runtime.errors import LockHeldError
 
-from pura_manager.runtime.errors import LockHeldError
 from pura_manager.runtime.lock import Flock
 from tests.runtime.holder import FILELOCK_HOLDER, FLOCK_HOLDER, hold
 

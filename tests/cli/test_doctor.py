@@ -3,8 +3,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 from pura_manager.cli.commands.doctor import doctor
+from pura_manager.cli.exit_codes import ExitCode
 from pura_manager.cli.main import main
-from pura_manager.runtime.errors import ExitCode
 
 if TYPE_CHECKING:
     from pura_manager.cli.context import AppContext

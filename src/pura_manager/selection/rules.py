@@ -4,13 +4,13 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Annotated, Literal, override
 
+from music_manager_runtime.errors import UsageError
 from pydantic import Field
 
 from pura_manager.adapters.beets_queries import validate_query_words
 from pura_manager.config.model import AbsolutePath, FrozenModel
 from pura_manager.library.records import AllOf, FieldEquals, ItemsUnder, QueryWords
 from pura_manager.library.records import Selector as LibrarySelector
-from pura_manager.runtime.errors import UsageError
 
 type Text = Annotated[str, Field(min_length=1)]
 

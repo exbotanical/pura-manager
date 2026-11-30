@@ -4,6 +4,7 @@ import pytest
 
 from pura_manager.adapters.beets_library import open_library
 from pura_manager.adapters.beets_queries import validate_query_words
+from pura_manager.errors import RuleError
 from pura_manager.library.records import (
     AllOf,
     FieldEquals,
@@ -11,7 +12,6 @@ from pura_manager.library.records import (
     QueryWords,
     Selector,
 )
-from pura_manager.runtime.errors import RuleError
 from tests.adapters.test_beets_library import library_settings
 
 if TYPE_CHECKING:

@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 from pura_manager.cli.commands.status import status
 from pura_manager.cli.commands.sync import sync
-from pura_manager.runtime.errors import ExitCode
+from pura_manager.cli.exit_codes import ExitCode
 from tests.cli.card_harness import make_card_environment
 
 if TYPE_CHECKING:

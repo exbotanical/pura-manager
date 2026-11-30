@@ -4,13 +4,13 @@ from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, ClassVar
 
 import pytest
+from music_manager_runtime.errors import ConfigError
 from PIL import Image
 
 from pura_manager.cli.render import sync_summary
 from pura_manager.devices import registry
 from pura_manager.devices.shanling_m0_pura import ShanlingM0Pura
 from pura_manager.reconcile.wanted import PlannedAudio, PlannedPlaylist
-from pura_manager.runtime.errors import ConfigError
 from pura_manager.sync.executor import SyncReport
 from pura_manager.transform.art import ArtPolicy
 from tests.fakes import FakeAlbum, make_settings

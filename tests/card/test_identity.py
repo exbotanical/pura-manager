@@ -6,7 +6,7 @@ import pytest
 
 from pura_manager.card.identity import LSBLK, CardLocator, MountedCard
 from pura_manager.config.model import CardSettings
-from pura_manager.runtime.errors import CardError
+from pura_manager.errors import CardError
 from tests.fakes import RecordedRunner, Recording
 
 UUID = "9C33-6BBD"

@@ -1,11 +1,12 @@
 import signal
 from typing import TYPE_CHECKING, override
 
+from music_manager_runtime.signals import ShutdownController
+
 from pura_manager.card.manifest import ManifestStore
 from pura_manager.card.scan import PARTIAL_SUFFIX
 from pura_manager.cli.commands.sync import sync
-from pura_manager.runtime.errors import ExitCode
-from pura_manager.runtime.signals import ShutdownController
+from pura_manager.cli.exit_codes import ExitCode
 from tests.cli.harness import CARD_UUID
 
 if TYPE_CHECKING:

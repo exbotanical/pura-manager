@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from mutagen import MutagenError
 
-from pura_manager.runtime.errors import SourceChangedError
+from pura_manager.errors import SourceChangedError
 from pura_manager.runtime.fs import FileStamp, sha256_file
 from pura_manager.transform.documents import FORMAT_DOCUMENTS, retag
 

@@ -5,22 +5,18 @@ from importlib.resources import files
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, ClassVar, Literal, Protocol
 
+from music_manager_runtime.errors import AppError, ConfigError, LockHeldError
 from pydantic import TypeAdapter
 from rich.filesize import decimal
 
 from pura_manager.adapters.beets_library import open_library
 from pura_manager.card.manifest import LoadedManifest, ManifestStore
 from pura_manager.card.scan import CardScanner, CardTree
+from pura_manager.errors import CardError
 from pura_manager.exfat.names import collision_key
 from pura_manager.exfat.upcase import UpcaseTable
 from pura_manager.reconcile.checks import fsck_advice
 from pura_manager.reconcile.plan import unmanaged_files
-from pura_manager.runtime.errors import (
-    CardError,
-    ConfigError,
-    LockHeldError,
-    PuraManagerError,
-)
 from pura_manager.runtime.lock import Flock
 from pura_manager.sync.session import free_bytes
 
@@ -31,7 +27,7 @@ if TYPE_CHECKING:
 
     from pura_manager.card.identity import MountedCard
     from pura_manager.config.model import Settings
-    from pura_manager.runtime.dirs import AppDirs
+    from pura_manager.dirs import PuraManagerDirs
 
 TOOLS = ("lsblk", "findmnt", "udisksctl")
 TESTED_RESOURCE = "tested.toml"
@@ -51,7 +47,7 @@ class DoctorFacts:
     """What the probes inspect; each fact is gathered once, when first needed."""
 
     loaded: Settings | ConfigError
-    dirs: AppDirs
+    dirs: PuraManagerDirs
     which: Callable[[str], str | None]
     version_of: Callable[[str], str]
     locate: Callable[[], MountedCard]
@@ -140,7 +136,7 @@ class LibraryProbe:
                 counts = reader.counts()
         except LockHeldError as error:
             return ProbeResult("warn", str(error))
-        except PuraManagerError as error:
+        except AppError as error:
             return ProbeResult("fail", str(error))
         totals = f"{counts.albums} albums, {counts.items} items"
         return ProbeResult("ok", f"{settings.library.database}: {totals}")
@@ -199,7 +195,7 @@ class ManifestProbe:
             return skipped
         try:
             loaded = facts.manifest
-        except PuraManagerError as error:
+        except AppError as error:
             return ProbeResult("fail", str(error))
         manifest = loaded.manifest
         detail = (
@@ -235,7 +231,7 @@ class DriftProbe:
             return ready
         try:
             managed = facts.manifest.manifest.files
-        except PuraManagerError as error:
+        except AppError as error:
             return ProbeResult("fail", str(error))
         tree = facts.tree
         drifted = [
@@ -272,7 +268,7 @@ class FileCountProbe:
             return ready
         try:
             count = len(facts.manifest.manifest.files)
-        except PuraManagerError as error:
+        except AppError as error:
             return ProbeResult("fail", str(error))
         limit = ready.settings.card.managed_file_warning
         if count > limit:

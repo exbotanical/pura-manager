@@ -2,8 +2,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from music_manager_runtime.errors import UsageError
 
-from pura_manager.runtime.errors import RuleError, UsageError
+from pura_manager.errors import RuleError
 from pura_manager.selection.rules import (
     AlbumRule,
     ArtistRule,

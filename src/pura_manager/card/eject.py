@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
-from pura_manager.runtime.errors import CardError
+from pura_manager.errors import CardError
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping

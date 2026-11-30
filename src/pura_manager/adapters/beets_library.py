@@ -12,6 +12,7 @@ from beets.dbcore.query import ParsingError, PathQuery
 from beets.library import Album, Item, Library
 
 from pura_manager.adapters.beets_queries import compile_selector, validate_query_words
+from pura_manager.errors import LibrarySchemaError, RuleError
 from pura_manager.library.records import (
     AlbumRecord,
     ItemRecord,
@@ -20,7 +21,6 @@ from pura_manager.library.records import (
     QueryWords,
     Selector,
 )
-from pura_manager.runtime.errors import LibrarySchemaError, RuleError
 from pura_manager.runtime.lock import Flock
 
 if TYPE_CHECKING:

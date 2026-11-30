@@ -2,9 +2,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from music_manager_runtime.errors import ConfigError
 
 from pura_manager.config.loader import deep_merge, load_settings
-from pura_manager.runtime.errors import ConfigError
 
 if TYPE_CHECKING:
     from pura_manager.config.toml import TomlTable

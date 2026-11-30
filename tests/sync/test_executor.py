@@ -4,8 +4,8 @@ from io import StringIO
 from typing import TYPE_CHECKING
 
 from pura_manager.cli.commands.sync import sync
+from pura_manager.cli.exit_codes import ExitCode
 from pura_manager.cli.render import safe_to_eject
-from pura_manager.runtime.errors import ExitCode
 from tests.card_snapshot import snapshot
 
 if TYPE_CHECKING:

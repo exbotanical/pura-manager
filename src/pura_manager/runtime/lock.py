@@ -3,7 +3,7 @@ import logging
 import os
 from typing import TYPE_CHECKING, Self
 
-from pura_manager.runtime.errors import LockHeldError
+from music_manager_runtime.errors import LockHeldError
 
 if TYPE_CHECKING:
     from pathlib import Path

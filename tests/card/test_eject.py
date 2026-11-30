@@ -4,7 +4,7 @@ import pytest
 
 from pura_manager.card.eject import Clock, Ejector
 from pura_manager.card.identity import MountedCard
-from pura_manager.runtime.errors import CardError
+from pura_manager.errors import CardError
 from tests.fakes import RecordedRunner, Recording
 
 CARD = MountedCard(

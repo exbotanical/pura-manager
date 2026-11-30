@@ -5,6 +5,7 @@ from io import StringIO
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
+from music_manager_runtime.signals import ShutdownController
 from rich.console import Console
 
 from pura_manager.adapters.kernel import syncfs
@@ -13,7 +14,6 @@ from pura_manager.card.manifest import Deleted, ManifestStore, Restamped
 from pura_manager.cli.context import AppContext
 from pura_manager.cli.main import invoke
 from pura_manager.config.loader import load_settings
-from pura_manager.runtime.signals import ShutdownController
 from tests.beets_fixture import AlbumSpec, TrackSpec
 from tests.cli.harness import CARD_UUID, Environment, Result, make_environment
 from tests.fakes import RecordedRunner, Recording

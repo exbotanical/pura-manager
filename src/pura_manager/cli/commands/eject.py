@@ -5,7 +5,7 @@ from cyclopts import App, Parameter
 
 from pura_manager.card.eject import Ejector
 from pura_manager.cli.context import AppContext
-from pura_manager.runtime.errors import ExitCode
+from pura_manager.cli.exit_codes import ExitCode
 
 app = App(name="eject", help="Write back, unmount, and power off the card.")
 

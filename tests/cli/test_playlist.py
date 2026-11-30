@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from pura_manager.runtime.errors import ExitCode
+from pura_manager.cli.exit_codes import ExitCode
 
 if TYPE_CHECKING:
     from pathlib import Path

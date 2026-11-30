@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from pura_manager.cli.main import main
-from pura_manager.runtime.dirs import AppDirs
+from pura_manager.dirs import APP_NAME, PuraManagerDirs
 from tests.beets_fixture import AlbumSpec, BeetsDatabase, TrackSpec, build_library
 
 if TYPE_CHECKING:
@@ -55,7 +55,7 @@ class Environment:
     root: Path
     beets: BeetsDatabase
     config: Path
-    dirs: AppDirs
+    dirs: PuraManagerDirs
 
     def run(self, capsys: pytest.CaptureFixture[str], *arguments: str) -> Result:
         _ = capsys.readouterr()
@@ -96,4 +96,4 @@ def make_environment(
         'io_class = "none"',
     ]
     _ = config.write_text("\n".join(lines) + "\n")
-    return Environment(root, beets, config, AppDirs.from_platformdirs())
+    return Environment(root, beets, config, PuraManagerDirs.for_app(APP_NAME))

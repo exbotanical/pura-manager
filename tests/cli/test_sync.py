@@ -5,9 +5,9 @@ import pytest
 
 from pura_manager.card.manifest import ManifestStore
 from pura_manager.cli.commands.sync import sync
+from pura_manager.cli.exit_codes import ExitCode
 from pura_manager.cli.render import safe_to_eject
 from pura_manager.devices.shanling_m0_pura import IMPORT_REMINDER, UPDATE_REMINDER
-from pura_manager.runtime.errors import ExitCode
 from tests.cli.card_harness import rename_on_card
 from tests.cli.harness import CARD_UUID
 

@@ -3,9 +3,11 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import pytest
+from music_manager_runtime.errors import ConfigError
 
 from pura_manager.card.identity import MountedCard
 from pura_manager.card.manifest import Intent, ManifestStore, Restamped
+from pura_manager.dirs import PuraManagerDirs
 from pura_manager.doctor.probes import (
     PROBES,
     CardProbe,
@@ -23,8 +25,7 @@ from pura_manager.doctor.probes import (
     UnresolvableProbe,
     VersionsProbe,
 )
-from pura_manager.runtime.dirs import AppDirs
-from pura_manager.runtime.errors import CardError, ConfigError
+from pura_manager.errors import CardError
 from tests.beets_fixture import AlbumSpec, TrackSpec, build_library
 from tests.fakes import make_settings
 from tests.manifest_entries import audio
@@ -58,7 +59,9 @@ class World:
         return self.root / "card"
 
     def facts(self) -> DoctorFacts:
-        dirs = AppDirs(*(self.root / name for name in ("c", "d", "k", "s", "l")))
+        dirs = PuraManagerDirs(
+            *(self.root / name for name in ("c", "d", "k", "s", "l"))
+        )
         return DoctorFacts(
             loaded=self.settings,
             dirs=dirs,

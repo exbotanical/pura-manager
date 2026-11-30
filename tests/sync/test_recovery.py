@@ -7,7 +7,7 @@ import pytest
 from pura_manager.card.manifest import AudioEntry, Intent, ManifestStore, Wrote
 from pura_manager.card.scan import PARTIAL_SUFFIX
 from pura_manager.cli.commands.sync import sync
-from pura_manager.runtime.errors import ExitCode
+from pura_manager.cli.exit_codes import ExitCode
 from pura_manager.runtime.fs import sha256_bytes
 from pura_manager.sync.session import prepare_sync
 from tests.cli.card_harness import rename_on_card

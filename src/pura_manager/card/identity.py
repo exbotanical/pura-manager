@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Annotated
 
 from pydantic import BaseModel, Field, ValidationError
 
-from pura_manager.runtime.errors import CardError
+from pura_manager.errors import CardError
 
 if TYPE_CHECKING:
     from collections.abc import Callable

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING
 
-from platformdirs import PlatformDirs
+from music_manager_runtime.dirs import AppDirs
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -10,24 +10,7 @@ APP_NAME = "pura-manager"
 
 
 @dataclass(frozen=True, slots=True)
-class AppDirs:
-    config: Path
-    data: Path
-    cache: Path
-    state: Path
-    log: Path
-
-    @classmethod
-    def from_platformdirs(cls) -> Self:
-        dirs = PlatformDirs(APP_NAME, appauthor=False)
-        return cls(
-            config=dirs.user_config_path,
-            data=dirs.user_data_path,
-            cache=dirs.user_cache_path,
-            state=dirs.user_state_path,
-            log=dirs.user_log_path,
-        )
-
+class PuraManagerDirs(AppDirs):
     @property
     def config_file(self) -> Path:
         return self.config / "config.toml"

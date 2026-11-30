@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
+from pura_manager.errors import PlaylistError
 from pura_manager.playlists.model import PlaylistFile
-from pura_manager.runtime.errors import PlaylistError
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

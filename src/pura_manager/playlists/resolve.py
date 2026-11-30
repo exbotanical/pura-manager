@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from pura_manager.errors import RuleError
 from pura_manager.library.records import AllOf, FieldEquals
-from pura_manager.runtime.errors import RuleError
 
 if TYPE_CHECKING:
     from pura_manager.library.reader import LibraryReader

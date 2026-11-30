@@ -14,8 +14,8 @@ from pura_manager.adapters.beets_library import (
     open_library,
 )
 from pura_manager.config.model import LibrarySettings
+from pura_manager.errors import LibrarySchemaError
 from pura_manager.library.records import LibraryCounts, QueryWords
-from pura_manager.runtime.errors import LibrarySchemaError
 from tests.fakes import MUSIC, FakeAlbum, FakeLibraryReader
 
 if TYPE_CHECKING:

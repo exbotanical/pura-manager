@@ -7,10 +7,10 @@ from pura_manager.card.manifest import ManifestStore
 from pura_manager.card.scan import CardScanner
 from pura_manager.card.writer import CardWriter
 from pura_manager.cli.context import AppContext
+from pura_manager.cli.exit_codes import ExitCode
 from pura_manager.cli.render import plural
 from pura_manager.exfat.upcase import UpcaseTable
 from pura_manager.reconcile.prune import build_prune_plan
-from pura_manager.runtime.errors import ExitCode
 from pura_manager.runtime.progress import ProgressState
 from pura_manager.sync.recovery import card_sha256, plan_recovery
 

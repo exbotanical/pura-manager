@@ -10,9 +10,10 @@ from pura_manager.runtime.fs import write_all
 if TYPE_CHECKING:
     from pathlib import Path, PurePosixPath
 
+    from music_manager_runtime.signals import ShutdownController
+
     from pura_manager.card.manifest import FileEntry, ManifestStore
     from pura_manager.runtime.progress import ProgressSink
-    from pura_manager.runtime.signals import ShutdownController
 
 log = logging.getLogger(__name__)
 

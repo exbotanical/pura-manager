@@ -2,12 +2,12 @@ import tomllib
 from importlib.resources import files
 from typing import TYPE_CHECKING
 
+from music_manager_runtime.errors import ConfigError
 from pydantic import TypeAdapter, ValidationError
 
 from pura_manager.config.model import Settings
 from pura_manager.config.toml import TomlTable
 from pura_manager.devices.registry import DEVICES, find_device
-from pura_manager.runtime.errors import ConfigError
 
 if TYPE_CHECKING:
     from pathlib import Path

@@ -5,7 +5,7 @@ import pytest
 from pura_manager.card.manifest import Intent, ManifestStore
 from pura_manager.cli.commands.sync import sync
 from pura_manager.cli.commands.verify import verify
-from pura_manager.runtime.errors import ExitCode
+from pura_manager.cli.exit_codes import ExitCode
 from tests.cli.harness import CARD_UUID
 from tests.runtime.holder import FLOCK_HOLDER, hold
 

@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pura_manager.runtime.errors import ExitCode
+from pura_manager.cli.exit_codes import ExitCode
 
 if TYPE_CHECKING:
     from tests.cli.harness import Environment

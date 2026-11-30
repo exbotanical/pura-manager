@@ -5,8 +5,8 @@ from cyclopts import App, Parameter
 from pura_manager.card.manifest import ManifestStore
 from pura_manager.card.verify import verify_files
 from pura_manager.cli.context import AppContext
+from pura_manager.cli.exit_codes import ExitCode
 from pura_manager.cli.render import plural
-from pura_manager.runtime.errors import ExitCode
 
 app = App(name="verify", help="Re-hash the card files against the manifest.")
 

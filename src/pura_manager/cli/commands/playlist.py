@@ -4,10 +4,10 @@ from typing import TYPE_CHECKING, Annotated
 from cyclopts import App, Parameter
 
 from pura_manager.cli.context import AppContext
+from pura_manager.cli.exit_codes import ExitCode
 from pura_manager.cli.render import plural
 from pura_manager.playlists.loader import load_playlists
 from pura_manager.playlists.resolve import PlaylistResolver
-from pura_manager.runtime.errors import ExitCode
 
 if TYPE_CHECKING:
     from pura_manager.playlists.resolve import Resolution

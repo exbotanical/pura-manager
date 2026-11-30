@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
-from pura_manager.runtime.errors import RuleError
+from pura_manager.errors import RuleError
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence

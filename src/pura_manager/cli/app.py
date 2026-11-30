@@ -1,6 +1,6 @@
 from cyclopts import App, Parameter
 
-from pura_manager.runtime.dirs import APP_NAME
+from pura_manager.dirs import APP_NAME
 
 # (name, import path, help): each command module is imported only when it runs.
 COMMANDS: tuple[tuple[str, str, str], ...] = (

@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from pura_manager.card.manifest import Deleted, Intent, ManifestStore, Restamped, Wrote
-from pura_manager.runtime.errors import ManifestError
+from pura_manager.errors import ManifestError
 from tests.manifest_entries import audio, playlist
 
 if TYPE_CHECKING:

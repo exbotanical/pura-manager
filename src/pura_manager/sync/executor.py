@@ -28,12 +28,13 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from music_manager_runtime.signals import ShutdownController
+
     from pura_manager.card.manifest import FileEntry, ManifestStore
     from pura_manager.card.writer import CardWriter
     from pura_manager.config.model import Settings
     from pura_manager.reconcile.plan import SyncPlan, Write
     from pura_manager.runtime.progress import ProgressSink
-    from pura_manager.runtime.signals import ShutdownController
     from pura_manager.sync.recovery import RecoveryPlan
     from pura_manager.transform.art import ArtPolicy
     from pura_manager.transform.stage import Stager, StageResult

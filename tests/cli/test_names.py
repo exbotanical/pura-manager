@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 from pura_manager.card.manifest import ManifestStore
 from pura_manager.cli.commands.sync import sync
-from pura_manager.runtime.errors import ExitCode
+from pura_manager.cli.exit_codes import ExitCode
 from tests.beets_fixture import AlbumSpec, TrackSpec
 from tests.cli.card_harness import make_card_environment, rename_on_card
 from tests.cli.harness import CARD_UUID

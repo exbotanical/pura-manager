@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pura_manager.runtime.errors import RulesError
+from pura_manager.errors import RulesError
 from pura_manager.selection.rules import AlbumRule, ArtistRule, QueryRule
 from pura_manager.selection.store import RuleStore
 

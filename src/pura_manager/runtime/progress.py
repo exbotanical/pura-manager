@@ -13,7 +13,7 @@ from rich.progress import (
     TransferSpeedColumn,
 )
 
-from pura_manager.runtime.dirs import APP_NAME
+from pura_manager.dirs import APP_NAME
 
 if TYPE_CHECKING:
     from collections.abc import Callable

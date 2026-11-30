@@ -7,17 +7,18 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 
 from cyclopts import CycloptsError, Parameter
+from music_manager_runtime.errors import AppError, ConfigError
+from music_manager_runtime.logs import LoggingSession, RedactingFilter
+from music_manager_runtime.priority import lower_priority
+from music_manager_runtime.signals import ShutdownController
 from rich.console import Console
 
 from pura_manager.cli.app import app
 from pura_manager.cli.context import AppContext, write_notice
+from pura_manager.cli.exit_codes import EXIT_CODES, ExitCode
 from pura_manager.config.loader import load_settings
-from pura_manager.runtime.dirs import AppDirs
-from pura_manager.runtime.errors import ConfigError, ExitCode, PuraManagerError
-from pura_manager.runtime.logs import LoggingSession
-from pura_manager.runtime.priority import lower_priority
+from pura_manager.dirs import APP_NAME, PuraManagerDirs
 from pura_manager.runtime.processes import SubprocessRunner
-from pura_manager.runtime.signals import ShutdownController
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -28,6 +29,7 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 CONTEXT_PARAMETER = "ctx"
+DRAIN_NOTICE = "finishing the current file; press Ctrl+C again to abort"
 
 
 @app.meta.default
@@ -36,7 +38,7 @@ def launch(
     config: Path | None = None,
     verbose: Annotated[bool, Parameter(name=["--verbose", "-v"], negative=())] = False,
     quiet: Annotated[bool, Parameter(name=["--quiet", "-q"], negative=())] = False,
-) -> ExitCode:
+) -> int:
     """Run a command with the global options.
 
     Parameters
@@ -51,7 +53,7 @@ def launch(
         Print no progress or heartbeat lines.
 
     """
-    dirs = AppDirs.from_platformdirs()
+    dirs = PuraManagerDirs.for_app(APP_NAME)
     loaded = _load(config, dirs)
     if not isinstance(loaded, ConfigError):
         lower_priority(loaded.resources)
@@ -61,7 +63,7 @@ def launch(
         loaded=loaded,
         dirs=dirs,
         runner=SubprocessRunner(),
-        shutdown=ShutdownController(partial(write_notice, notices)),
+        shutdown=shutdown_controller(notices),
         verbose=verbose,
         quiet=quiet,
         notices=notices,
@@ -85,12 +87,18 @@ def main(argv: Sequence[str] | None = None) -> None:
         )
     except CycloptsError:
         sys.exit(ExitCode.USAGE)
-    except PuraManagerError as error:
+    except AppError as error:
         write_notice(Console(stderr=True, soft_wrap=True), str(error))
-        sys.exit(error.exit_code)
+        sys.exit(EXIT_CODES.code_for(error))
 
 
-def _load(config: Path | None, dirs: AppDirs) -> Settings | ConfigError:
+def shutdown_controller(notices: Console) -> ShutdownController:
+    shutdown = ShutdownController(partial(write_notice, notices))
+    shutdown.drain_notice = DRAIN_NOTICE
+    return shutdown
+
+
+def _load(config: Path | None, dirs: PuraManagerDirs) -> Settings | ConfigError:
     """Return the settings, or the error that ``doctor`` reports."""
     try:
         if config is not None:
@@ -101,26 +109,27 @@ def _load(config: Path | None, dirs: AppDirs) -> Settings | ConfigError:
 
 
 def _logging(
-    loaded: Settings | ConfigError, dirs: AppDirs
+    loaded: Settings | ConfigError, dirs: PuraManagerDirs
 ) -> AbstractContextManager[object]:
     if isinstance(loaded, ConfigError):
         return nullcontext()
-    return LoggingSession(loaded.logging, dirs.log_file)
+    return LoggingSession(loaded.logging, dirs.log_file, RedactingFilter())
 
 
 def invoke(
     command: Callable[[], object], tokens: Sequence[str], context: AppContext
-) -> ExitCode:
+) -> int:
     started = time.monotonic()
     log.info("start %s", list(tokens))
+    code: int
     try:
         result = command()
         code = result if isinstance(result, ExitCode) else ExitCode.OK
-        if code == ExitCode.OK and (signal_code := context.shutdown.exit_code()):
-            code = signal_code
-    except PuraManagerError as error:
+        if code == ExitCode.OK and (stopped := context.shutdown.stop_error()):
+            code = EXIT_CODES.code_for(stopped)
+    except AppError as error:
         context.notify(str(error))
-        code = error.exit_code
+        code = EXIT_CODES.code_for(error)
     except OSError as error:
         context.notify(str(error))
         code = ExitCode.FAILURE

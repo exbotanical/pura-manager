@@ -4,6 +4,7 @@ import shlex
 
 from beets.dbcore.query import AndQuery, MatchQuery, PathQuery, Query
 
+from pura_manager.errors import RuleError
 from pura_manager.library.records import (
     AllOf,
     FieldEquals,
@@ -11,7 +12,6 @@ from pura_manager.library.records import (
     QueryWords,
     Selector,
 )
-from pura_manager.runtime.errors import RuleError
 
 # beets reads a term that names a field without a value as a match of everything.
 FIELD_WITHOUT_VALUE = re.compile(r"[^:]+::?")

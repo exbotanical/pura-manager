@@ -11,7 +11,7 @@ from pura_manager.adapters.kernel import syncfs
 from pura_manager.card.eject import read_block_stat
 from pura_manager.card.identity import CardLocator, MountedCard, device_of
 from pura_manager.cli.prompts import confirm
-from pura_manager.runtime.dirs import APP_NAME
+from pura_manager.dirs import APP_NAME
 from pura_manager.runtime.lock import Flock
 from pura_manager.runtime.progress import (
     HeartbeatProgress,
@@ -27,12 +27,13 @@ if TYPE_CHECKING:
     from pathlib import Path
     from types import TracebackType
 
+    from music_manager_runtime.errors import ConfigError
+    from music_manager_runtime.signals import ShutdownController
+
     from pura_manager.config.model import Settings
+    from pura_manager.dirs import PuraManagerDirs
     from pura_manager.library.reader import LibraryReader
-    from pura_manager.runtime.dirs import AppDirs
-    from pura_manager.runtime.errors import ConfigError
     from pura_manager.runtime.processes import CommandRunner
-    from pura_manager.runtime.signals import ShutdownController
 
 
 def write_notice(console: Console, message: str) -> None:
@@ -48,7 +49,7 @@ class AppContext:
     """The services one command invocation shares; built once per process."""
 
     loaded: Settings | ConfigError
-    dirs: AppDirs
+    dirs: PuraManagerDirs
     runner: CommandRunner
     shutdown: ShutdownController
     verbose: bool = False
