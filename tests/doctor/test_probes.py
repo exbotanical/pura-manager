@@ -28,6 +28,7 @@ from pura_manager.doctor.probes import (
     ManifestProbe,
     PartialsProbe,
     Probe,
+    ProbeResult,
     ToolsProbe,
     UnresolvableProbe,
     VersionsProbe,
@@ -251,6 +252,35 @@ def test_lock_held(tmp_path: Path) -> None:
     finally:
         _ = holder.release()
     assert [result.status for result in results] == ["warn", "warn"]
+
+
+CARD_PROBES = (
+    FreeSpaceProbe,
+    ManifestProbe,
+    PartialsProbe,
+    DriftProbe,
+    UnresolvableProbe,
+    FileCountProbe,
+)
+
+
+@pytest.mark.parametrize(
+    ("arrange", "reason"),
+    [
+        (_no_card, "no filesystem has UUID 9C33-6BBD"),
+        (_unusable_lsblk, "lsblk: version 2.36 is outside >=2.37"),
+    ],
+    ids=["no-card", "unusable-lsblk"],
+)
+def test_probes_that_need_the_card_skip_with_the_reason(
+    tmp_path: Path, arrange: Callable[[World], None], reason: str
+) -> None:
+    world = _world(tmp_path)
+    arrange(world)
+    facts = world.facts()
+    results = {probe.name: probe().run(facts) for probe in CARD_PROBES}
+    skipped = ProbeResult("skipped", f"the card is not located: {reason}")
+    assert results == {probe.name: skipped for probe in CARD_PROBES}
 
 
 def test_every_probe_has_a_case() -> None:

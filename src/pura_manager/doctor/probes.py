@@ -315,7 +315,7 @@ def _ready(facts: DoctorFacts) -> Ready | ProbeResult:
         return SKIPPED_CONFIG
     card = facts.card
     if isinstance(card, CARD_PROBLEMS):
-        return ProbeResult("skipped", "card not mounted")
+        return ProbeResult("skipped", f"the card is not located: {card}")
     return Ready(settings, card)
 
 
