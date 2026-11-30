@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from typing import TYPE_CHECKING, Self
 
+from music_manager_runtime.lock import Flock
 from rich.console import Console
 
 from pura_manager.adapters.beets_library import open_library
@@ -12,7 +13,6 @@ from pura_manager.card.eject import read_block_stat
 from pura_manager.card.identity import CardLocator, MountedCard, device_of
 from pura_manager.cli.prompts import confirm
 from pura_manager.dirs import APP_NAME
-from pura_manager.runtime.lock import Flock
 from pura_manager.runtime.progress import (
     HeartbeatProgress,
     ProgressSink,

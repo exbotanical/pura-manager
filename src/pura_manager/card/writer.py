@@ -2,10 +2,11 @@ import logging
 import os
 from typing import TYPE_CHECKING
 
+from music_manager_runtime.fs import write_all
+
 from pura_manager.adapters.kernel import SYNC_FILE_RANGE_ALL, sync_file_range
 from pura_manager.card.manifest import Deleted, Intent, Wrote
 from pura_manager.card.scan import PARTIAL_SUFFIX, ROOT
-from pura_manager.runtime.fs import write_all
 
 if TYPE_CHECKING:
     from pathlib import Path, PurePosixPath

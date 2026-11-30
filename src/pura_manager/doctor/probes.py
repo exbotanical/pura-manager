@@ -6,6 +6,7 @@ from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, ClassVar, Literal, Protocol
 
 from music_manager_runtime.errors import AppError, ConfigError, LockHeldError
+from music_manager_runtime.lock import Flock
 from pydantic import TypeAdapter
 from rich.filesize import decimal
 
@@ -17,7 +18,6 @@ from pura_manager.exfat.names import collision_key
 from pura_manager.exfat.upcase import UpcaseTable
 from pura_manager.reconcile.checks import fsck_advice
 from pura_manager.reconcile.plan import unmanaged_files
-from pura_manager.runtime.lock import Flock
 from pura_manager.sync.session import free_bytes
 
 if TYPE_CHECKING:

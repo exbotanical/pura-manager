@@ -5,10 +5,10 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
+from music_manager_runtime.fs import FileStamp, sha256_file
 from mutagen import MutagenError
 
 from pura_manager.errors import SourceChangedError
-from pura_manager.runtime.fs import FileStamp, sha256_file
 from pura_manager.transform.documents import FORMAT_DOCUMENTS, retag
 
 if TYPE_CHECKING:
@@ -104,7 +104,7 @@ class Stager:
             target.unlink(missing_ok=True)
             log.warning("skipped %s: %s", request.source, error)
             return SkippedFile(request, str(error))
-        card_sha256 = sha256_file(target) if changed else source_sha256
+        card_sha256 = sha256_file(target).hex() if changed else source_sha256
         size = target.stat().st_size
         return StagedFile(request, target, stamp, source_sha256, card_sha256, size)
 

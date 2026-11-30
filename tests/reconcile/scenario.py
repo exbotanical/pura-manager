@@ -1,13 +1,14 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from music_manager_runtime.fs import sha256_file
+
 from pura_manager.card.scan import CardScanner
 from pura_manager.devices.registry import device_for
 from pura_manager.exfat.upcase import UpcaseTable
 from pura_manager.playlists.resolve import PlaylistResolver
 from pura_manager.reconcile.plan import PlanInputs, SyncPlan, build_plan
 from pura_manager.reconcile.wanted import WantedBuilder, WantedInputs, WantedSet
-from pura_manager.runtime.fs import sha256_file
 from pura_manager.transform.art import ArtPolicy
 from pura_manager.transform.version import transform_version
 from tests.fakes import FakeAlbum, FakeLibraryReader, make_settings

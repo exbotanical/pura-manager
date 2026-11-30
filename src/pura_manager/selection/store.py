@@ -1,13 +1,13 @@
 from typing import TYPE_CHECKING
 
 import tomlkit
+from music_manager_runtime.fs import atomic_write
 from pydantic import TypeAdapter, ValidationError
 from tomlkit.exceptions import TOMLKitError
 from tomlkit.items import AoT
 
 from pura_manager.config.loader import describe_invalid
 from pura_manager.errors import RulesError
-from pura_manager.runtime.fs import atomic_write
 from pura_manager.selection.rules import Rule, RulesFile
 
 if TYPE_CHECKING:

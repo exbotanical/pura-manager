@@ -1,13 +1,13 @@
 from typing import TYPE_CHECKING
 
 import pytest
+from music_manager_runtime.testing import FLOCK_HOLDER, hold_lock
 
 from pura_manager.card.manifest import Intent, ManifestStore
 from pura_manager.cli.commands.sync import sync
 from pura_manager.cli.commands.verify import verify
 from pura_manager.cli.exit_codes import ExitCode
 from tests.cli.harness import CARD_UUID
-from tests.runtime.holder import FLOCK_HOLDER, hold
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -78,7 +78,7 @@ def test_refused_while_sync_holds_the_lock(
 ) -> None:
     _ = _synced(card_env, capsys)
     lock = card_env.env.dirs.card_lock(CARD_UUID)
-    holder = hold(FLOCK_HOLDER, lock, "exclusive", card_env.env.root)
+    holder = hold_lock(FLOCK_HOLDER, lock, "exclusive", card_env.env.root)
     try:
         result = card_env.run(_verify)
     finally:

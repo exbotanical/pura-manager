@@ -1,13 +1,13 @@
 from typing import TYPE_CHECKING
 
 import pytest
+from music_manager_runtime.testing import FLOCK_HOLDER, hold_lock
 
 from pura_manager.cli.commands.prune import prune_unmanaged
 from pura_manager.cli.commands.sync import sync
 from pura_manager.cli.exit_codes import ExitCode
 from tests.card_snapshot import snapshot
 from tests.cli.harness import CARD_UUID
-from tests.runtime.holder import FLOCK_HOLDER, hold
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -32,7 +32,7 @@ def test_lock_held(
     arguments: tuple[str, ...],
 ) -> None:
     lock_file = environment.dirs.card_lock(CARD_UUID)
-    holder = hold(FLOCK_HOLDER, lock_file, "exclusive", environment.root)
+    holder = hold_lock(FLOCK_HOLDER, lock_file, "exclusive", environment.root)
     try:
         result = environment.run(capsys, *arguments)
     finally:
@@ -62,7 +62,7 @@ def test_card_lock_held(
 ) -> None:
     card_env.select(capsys, "--artist", "Steve Reich")
     lock_file = card_env.env.dirs.card_lock(CARD_UUID)
-    holder = hold(FLOCK_HOLDER, lock_file, "exclusive", card_env.env.root)
+    holder = hold_lock(FLOCK_HOLDER, lock_file, "exclusive", card_env.env.root)
     try:
         result = card_env.run(command)
     finally:

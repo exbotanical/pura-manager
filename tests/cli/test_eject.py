@@ -1,11 +1,11 @@
 from typing import TYPE_CHECKING
 
 import pytest
+from music_manager_runtime.testing import FLOCK_HOLDER, hold_lock
 
 from pura_manager.cli.commands.eject import eject
 from pura_manager.cli.exit_codes import ExitCode
 from tests.cli.harness import CARD_UUID
-from tests.runtime.holder import FLOCK_HOLDER, hold
 
 if TYPE_CHECKING:
     from pura_manager.cli.context import AppContext
@@ -18,7 +18,7 @@ def _eject(ctx: AppContext) -> object:
 
 def test_lock_held_refused(card_env: CardEnvironment) -> None:
     lock = card_env.env.dirs.card_lock(CARD_UUID)
-    holder = hold(FLOCK_HOLDER, lock, "exclusive", card_env.env.root)
+    holder = hold_lock(FLOCK_HOLDER, lock, "exclusive", card_env.env.root)
     try:
         result = card_env.run(_eject)
     finally:

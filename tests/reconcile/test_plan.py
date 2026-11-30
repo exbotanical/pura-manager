@@ -2,12 +2,13 @@ from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
 import pytest
+from music_manager_runtime.fs import FileStamp, sha256_file
 
 from pura_manager.card.manifest import AudioEntry, PlaylistEntry
+from pura_manager.digests import sha256_bytes
 from pura_manager.playlists.loader import LoadedPlaylist
 from pura_manager.playlists.model import PlaylistFile, TrackEntry
 from pura_manager.reconcile.wanted import PlannedPlaylist
-from pura_manager.runtime.fs import FileStamp, sha256_bytes, sha256_file
 from pura_manager.transform.version import transform_version
 from tests.fakes import FakeAlbum
 from tests.reconcile.scenario import Scenario
@@ -34,7 +35,7 @@ def _setup(tmp_path: Path) -> tuple[Scenario, AlbumRecord, AudioEntry]:
         source=str(source),
         source_size=stamp.size,
         source_mtime_ns=stamp.mtime_ns,
-        source_sha256=sha256_file(source),
+        source_sha256=sha256_file(source).hex(),
         genre="Jungle",
         transform_version=transform_version(scenario.settings.transform),
         card_size=len(CARD_BYTES),

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
-from pura_manager.runtime.fs import sha256_file
+from music_manager_runtime.fs import sha256_file
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -28,6 +28,6 @@ def verify_files(mount: Path, files: Mapping[str, FileEntry]) -> list[Mismatch]:
             continue
         if size != entry.card_size:
             mismatches.append(Mismatch("size", path))
-        elif sha256_file(card_file) != entry.card_sha256:
+        elif sha256_file(card_file).hex() != entry.card_sha256:
             mismatches.append(Mismatch("hash", path))
     return mismatches

@@ -23,7 +23,6 @@ pura-manager = "pura_manager.cli.main:main"
 dev = [
   "basedpyright==1.40.2",
   "coverage==7.17.5",
-  "filelock==4.3.2",
   "hypothesis==6.170.24",
   "pytest==9.2.0",
   "pytest-cov==7.1.0",

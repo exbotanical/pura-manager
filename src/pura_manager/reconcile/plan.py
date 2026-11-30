@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Literal
 
 from pura_manager.card.manifest import ArtEntry, AudioEntry, PlaylistEntry
 from pura_manager.card.scan import STATE_DIR
+from pura_manager.digests import sha256_bytes
 from pura_manager.exfat.names import collision_key
 from pura_manager.reconcile.checks import (
     PlanContext,
@@ -14,11 +15,12 @@ from pura_manager.reconcile.checks import (
 )
 from pura_manager.reconcile.findings import Finding
 from pura_manager.reconcile.wanted import PlannedArt, PlannedAudio, PlannedPlaylist
-from pura_manager.runtime.fs import sha256_bytes
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping
     from pathlib import Path
+
+    from music_manager_runtime.fs import Digest
 
     from pura_manager.card.manifest import FileEntry
     from pura_manager.card.scan import CardTree
@@ -65,7 +67,7 @@ class PlanInputs:
     managed: Mapping[str, FileEntry]
     tree: CardTree
     version: str
-    hasher: Callable[[Path], str]
+    hasher: Callable[[Path], Digest]
     table: UpcaseTable
     device: str
     free_bytes: int
@@ -208,7 +210,7 @@ def _source_diff(
     restamp: Restamp | None = None
     stamp = planned.stamp
     if (entry.source_size, entry.source_mtime_ns) != (stamp.size, stamp.mtime_ns):
-        if inputs.hasher(planned.source) != entry.source_sha256:
+        if inputs.hasher(planned.source).hex() != entry.source_sha256:
             return "source"
         update = {"source_size": stamp.size, "source_mtime_ns": stamp.mtime_ns}
         restamp = Restamp(path, entry.model_copy(update=update))

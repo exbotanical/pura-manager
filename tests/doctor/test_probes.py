@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from music_manager_runtime.errors import ConfigError
+from music_manager_runtime.testing import FLOCK_HOLDER, hold_lock
 
 from pura_manager.card.identity import MountedCard
 from pura_manager.card.manifest import Intent, ManifestStore, Restamped
@@ -29,7 +30,6 @@ from pura_manager.errors import CardError
 from tests.beets_fixture import AlbumSpec, TrackSpec, build_library
 from tests.fakes import make_settings
 from tests.manifest_entries import audio
-from tests.runtime.holder import FLOCK_HOLDER, hold
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -225,7 +225,9 @@ def test_lock_held(tmp_path: Path) -> None:
     world = _world(tmp_path)
     settings = world.settings
     assert not isinstance(settings, ConfigError)
-    holder = hold(FLOCK_HOLDER, settings.library.manager_lock, "exclusive", tmp_path)
+    holder = hold_lock(
+        FLOCK_HOLDER, settings.library.manager_lock, "exclusive", tmp_path
+    )
     try:
         results = (LockProbe().run(world.facts()), LibraryProbe().run(world.facts()))
     finally:

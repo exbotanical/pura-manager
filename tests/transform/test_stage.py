@@ -3,9 +3,11 @@ import threading
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+import pytest
+from music_manager_runtime.fs import FileStamp
+
 from pura_manager.config.model import TransformSettings
 from pura_manager.devices.shanling_m0_pura import ShanlingM0Pura
-from pura_manager.runtime.fs import FileStamp
 from pura_manager.transform.art import ArtPolicy
 from pura_manager.transform.stage import (
     ArtTransform,
@@ -65,10 +67,21 @@ def test_unchanged_copy_keeps_the_source_digest(tmp_path: Path) -> None:
     assert staged.card_sha256 == staged.source_sha256
 
 
-def test_source_change_detected(tmp_path: Path) -> None:
+BEFORE = FileStamp(size=4096, mtime_ns=1, inode=10, device=1)
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        FileStamp(size=4100, mtime_ns=2, inode=10, device=1),
+        FileStamp(size=4096, mtime_ns=1, inode=11, device=1),
+    ],
+    ids=["rewritten", "replaced"],
+)
+def test_source_change_detected(tmp_path: Path, after: FileStamp) -> None:
     source = tmp_path / "a.flac"
     _ = source.write_bytes(b"x" * 4096)
-    stamps = iter([FileStamp(4096, 1), FileStamp(4100, 2)])
+    stamps = iter([BEFORE, after])
     stager = Stager(tmp_path / "staging", 1024, lambda _: next(stamps))
     result = stager.stage(StageRequest(1, source, "a.flac", Unchanged()))
     assert (

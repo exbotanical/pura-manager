@@ -2,6 +2,8 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
+from music_manager_runtime.fs import FileStamp
+
 from pura_manager.playlists.genres import (
     CardAlbum,
     build_genre_playlists,
@@ -10,7 +12,6 @@ from pura_manager.playlists.genres import (
 from pura_manager.playlists.model import PLAYLIST_SUFFIX
 from pura_manager.reconcile.findings import Finding
 from pura_manager.reconcile.paths import card_path
-from pura_manager.runtime.fs import FileStamp
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

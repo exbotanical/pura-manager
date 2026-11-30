@@ -3,12 +3,12 @@ import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Annotated, Literal
 
+from music_manager_runtime.fs import fsync_path, write_all
 from pydantic import Field, TypeAdapter, ValidationError
 
 from pura_manager.card.scan import PARTIAL_SUFFIX, STATE_DIR
 from pura_manager.config.model import FrozenModel
 from pura_manager.errors import ManifestError
-from pura_manager.runtime.fs import fsync_path, write_all
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

@@ -2,8 +2,9 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
+from music_manager_runtime.fs import sha256_file
+
 from pura_manager.exfat.names import collision_key
-from pura_manager.runtime.fs import sha256_file
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -82,7 +83,7 @@ class RecoveryPlan:
 def card_sha256(card_root: Path) -> Callable[[str], str | None]:
     def digest(path: str) -> str | None:
         try:
-            return sha256_file(card_root / path)
+            return sha256_file(card_root / path).hex()
         except FileNotFoundError:
             return None
 

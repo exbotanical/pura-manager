@@ -1,13 +1,13 @@
 from typing import TYPE_CHECKING
 
 import pytest
+from music_manager_runtime.testing import FLOCK_HOLDER, hold_lock
 
 from pura_manager.cli.commands.prune import prune_unmanaged
 from pura_manager.cli.commands.sync import sync
 from pura_manager.cli.exit_codes import ExitCode
 from tests.card_snapshot import snapshot
 from tests.cli.harness import CARD_UUID
-from tests.runtime.holder import FLOCK_HOLDER, hold
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -71,7 +71,7 @@ def test_card_unchanged(
     card_env.select(capsys, "--artist", "Steve Reich")
     _ = (card_env.card / "loose.txt").write_bytes(b"mine")
     before = snapshot(card_env.card)
-    holder = hold(
+    holder = hold_lock(
         FLOCK_HOLDER,
         card_env.env.dirs.card_lock(CARD_UUID),
         "exclusive",

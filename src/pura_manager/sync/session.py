@@ -2,6 +2,8 @@ import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from music_manager_runtime.fs import sha256_file
+
 from pura_manager.card.manifest import ManifestStore
 from pura_manager.card.scan import CardScanner
 from pura_manager.devices.registry import device_for
@@ -10,7 +12,6 @@ from pura_manager.playlists.loader import load_playlists
 from pura_manager.playlists.resolve import PlaylistResolver
 from pura_manager.reconcile.plan import PlanInputs, SyncPlan, build_plan
 from pura_manager.reconcile.wanted import WantedBuilder, WantedInputs
-from pura_manager.runtime.fs import sha256_file
 from pura_manager.selection.service import SelectionService
 from pura_manager.sync.recovery import RecoveryPlan, card_sha256, plan_recovery
 from pura_manager.transform.art import ArtPolicy
