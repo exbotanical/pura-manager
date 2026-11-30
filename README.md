@@ -11,17 +11,19 @@ The tool opens `library.db` read-only and never reads the beets config file. It 
 the card only after a y/N prompt, journals every file in a manifest on the card, and
 never overwrites or deletes a file the manifest does not track.
 
-## Install
+## Install and update
 
 On the machine that holds the beets library, install uv (`sudo pacman -S uv` on Arch),
-then run from a checkout:
+then install the newest commit of the default branch on GitHub with:
 
 ```sh
-scripts/install.bash
+uv tool install --python 3.14 git+https://github.com/exbotanical/pura-manager
 ```
 
-The script installs `pura-manager` into a uv tool environment pinned to `uv.lock`.
-Run it again after each update of the checkout.
+The command installs `pura-manager` into `~/.local/bin` from a uv tool environment,
+with the newest dependency versions that `pyproject.toml` allows. To update, run the
+same command with `--reinstall`, which fetches the newest commit. When `~/.local/bin`
+is not on `PATH`, `uv tool update-shell` adds it.
 
 ## Card handling
 
