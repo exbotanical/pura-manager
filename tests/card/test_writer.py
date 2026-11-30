@@ -48,7 +48,7 @@ def test_writes_and_journals(tmp_path: Path) -> None:
     card.mkdir()
     writer, store = _writer(card, ShutdownController(lambda _: None), ProgressState())
     source = _source(tmp_path, 10240)
-    writer.write(source, TARGET, audio(), None)
+    writer.write(source, TARGET, audio(), None, counted_bytes=10240)
     ops = [
         json.loads(line)["op"] for line in store.journal_path.read_text().splitlines()
     ]
@@ -68,19 +68,37 @@ def test_abort_removes_partial(tmp_path: Path) -> None:
     shutdown.receive(signal.SIGINT)
     writer, store = _writer(card, shutdown, ProgressState())
     with pytest.raises(AbortedError):
-        writer.write(_source(tmp_path, 10240), TARGET, audio(), None)
+        writer.write(
+            _source(tmp_path, 10240), TARGET, audio(), None, counted_bytes=10240
+        )
     assert (list((card / TARGET).parent.iterdir()), dict(store.files)) == ([], {})
 
 
-def test_progress_counts_flushed_bytes(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("size", "counted", "chunks"),
+    [
+        (10240, 10240, [4096, 4096, 2048]),
+        (10240, 8000, [3200, 3200, 1600]),
+        (10240, 10000, [4000, 4000, 2000]),
+        (10240, 3, [1, 1, 1]),
+        (10240, 0, [0, 0, 0]),
+        (10240, 20480, [8192, 8192, 4096]),
+        (0, 100, [100]),
+    ],
+    ids=["same", "smaller", "rounded", "tiny", "zero", "larger", "empty"],
+)
+def test_progress_counts_the_planned_bytes(
+    tmp_path: Path, size: int, counted: int, chunks: list[int]
+) -> None:
     card = tmp_path / "card"
     card.mkdir()
     progress = CountingProgress()
     writer, _ = _writer(card, ShutdownController(lambda _: None), progress)
-    writer.write(_source(tmp_path, 10240), TARGET, audio(), None)
+    writer.write(_source(tmp_path, size), TARGET, audio(), None, counted_bytes=counted)
     after = progress.snapshot()
-    assert (progress.chunks, after.files_done, after.oldest) == (
-        [(4096, TARGET), (4096, TARGET), (2048, TARGET)],
+    assert (progress.chunks, after.bytes_done, after.files_done, after.oldest) == (
+        [(nbytes, TARGET) for nbytes in chunks],
+        counted,
         1,
         None,
     )
@@ -90,7 +108,7 @@ def test_delete_removes_emptied_parents(tmp_path: Path) -> None:
     card = tmp_path / "card"
     card.mkdir()
     writer, store = _writer(card, ShutdownController(lambda _: None), ProgressState())
-    writer.write(_source(tmp_path, 256), TARGET, audio(), None)
+    writer.write(_source(tmp_path, 256), TARGET, audio(), None, counted_bytes=256)
     other = PurePosixPath("Music/A/keep.flac")
     _ = (card / other).write_bytes(b"x")
     writer.delete(TARGET, PurePosixPath("Music"))

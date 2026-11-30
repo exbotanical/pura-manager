@@ -44,14 +44,21 @@ class CardWriter:
         path: PurePosixPath,
         entry: FileEntry,
         previous: FileEntry | None,
+        *,
+        counted_bytes: int,
     ) -> None:
-        """Copy ``source`` to ``path`` on the card and record ``entry`` for it."""
+        """Copy ``source`` to ``path`` on the card and record ``entry`` for it.
+
+        The copy reports ``counted_bytes`` to the progress view in proportion to
+        the bytes written, because the phase total counts the planned size of each
+        file and a retagged copy differs in size from its source.
+        """
         target = self._root / path
         partial = target.with_name(target.name + PARTIAL_SUFFIX)
         self._make_parents(path)
         self._progress.started(path)
         try:
-            self._copy(source, partial)
+            self._copy(source, partial, counted_bytes)
             self._store.append(
                 Intent(path=str(path), entry=entry, previous=previous), fsync=True
             )
@@ -93,19 +100,31 @@ class CardWriter:
                 directory.mkdir()
                 log.info("created the directory %s", parent)
 
-    def _copy(self, source: Path, partial: Path) -> None:
+    def _copy(self, source: Path, partial: Path, counted_bytes: int) -> None:
         flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC
         descriptor = os.open(partial, flags, FILE_MODE)
         try:
             with source.open("rb") as reader:
-                offset = 0
+                size = os.fstat(reader.fileno()).st_size
+                offset = counted = 0
                 while chunk := reader.read(self._chunk_bytes):
                     write_all(descriptor, chunk)
                     sync_file_range(descriptor, offset, len(chunk), SYNC_FILE_RANGE_ALL)
                     offset += len(chunk)
-                    self._progress.flushed(len(chunk))
+                    reached = _counted_share(offset, size, counted_bytes)
+                    self._progress.flushed(reached - counted)
+                    counted = reached
                     self._shutdown.checkpoint()
+            if remaining := counted_bytes - counted:
+                self._progress.flushed(remaining)
             os.fsync(descriptor)
             os.posix_fadvise(descriptor, 0, 0, os.POSIX_FADV_DONTNEED)
         finally:
             os.close(descriptor)
+
+
+def _counted_share(offset: int, size: int, counted_bytes: int) -> int:
+    """Return the part of ``counted_bytes`` that ``offset`` of ``size`` bytes is."""
+    if offset >= size:
+        return counted_bytes
+    return offset * counted_bytes // size

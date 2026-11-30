@@ -178,7 +178,13 @@ class SyncExecutor:
                 report.skipped.append(f"{write.path}: {reason}")
             case StagedFile():
                 entry = self._entry(write, result)
-                self._card.writer.write(result.path, write.path, entry, write.previous)
+                self._card.writer.write(
+                    result.path,
+                    write.path,
+                    entry,
+                    write.previous,
+                    counted_bytes=write.size,
+                )
                 result.path.unlink(missing_ok=True)
                 report.written += 1
 
@@ -195,7 +201,9 @@ class SyncExecutor:
                 card_size=len(data),
                 card_sha256=sha256_bytes(data),
             )
-            self._card.writer.write(staged, write.path, entry, write.previous)
+            self._card.writer.write(
+                staged, write.path, entry, write.previous, counted_bytes=write.size
+            )
             report.playlists_written.append(write.planned.name)
 
     def _request(self, index: int, write: Write) -> StageRequest:

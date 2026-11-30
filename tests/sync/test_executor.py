@@ -3,7 +3,10 @@ import logging
 from io import StringIO
 from typing import TYPE_CHECKING
 
+from music_manager_runtime.progress import ProgressState
+
 from pura_manager.cli.commands.sync import sync
+from pura_manager.cli.context import AppContext
 from pura_manager.cli.exit_codes import ExitCode
 from pura_manager.cli.render import safe_to_eject
 from tests.card_snapshot import snapshot
@@ -11,7 +14,6 @@ from tests.card_snapshot import snapshot
 if TYPE_CHECKING:
     import pytest
 
-    from pura_manager.cli.context import AppContext
     from tests.cli.card_harness import CardEnvironment
 
 
@@ -119,4 +121,26 @@ def test_up_to_date_card_asks_nothing(
     assert (result.code, result.out.splitlines()[-1]) == (
         ExitCode.OK,
         "the card is up to date",
+    )
+
+
+def test_written_bytes_equal_the_planned_total(
+    card_env: CardEnvironment,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    card_env.select(capsys, "--artist", "Steve Reich")
+    card_env.select(capsys, "--album", "Anticlines")
+    state = ProgressState()
+
+    def progress(_ctx: AppContext) -> ProgressState:
+        return state
+
+    monkeypatch.setattr(AppContext, "progress", progress)
+    result = card_env.run(_sync)
+    after = state.snapshot()
+    assert (result.code, after.bytes_done, after.files_done) == (
+        ExitCode.OK,
+        after.bytes_total,
+        after.files_total,
     )
