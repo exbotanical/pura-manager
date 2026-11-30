@@ -1,4 +1,4 @@
-from cyclopts import App
+from cyclopts import App, Parameter
 
 from pura_manager.runtime.dirs import APP_NAME
 
@@ -50,6 +50,10 @@ app = App(
     name=APP_NAME,
     help="Copies music from a beets library onto a music player's microSD card.",
     version_flags=(),
+    # Every command inherits this; otherwise cyclopts decodes a value that starts
+    # with [ or { as JSON when its parameter is a collection, such as a folder named
+    # "[2001] Album" for list[Path].
+    default_parameter=Parameter(json_dict=False, json_list=False),
 )
 for name, import_path, summary in COMMANDS:
     app.command(import_path, name=name, help=summary)

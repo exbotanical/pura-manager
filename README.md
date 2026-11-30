@@ -163,8 +163,9 @@ The global options `--config PATH`, `-v`, and `-q` go before the command.
 
 ## Exit codes
 
-`0` success, `1` failure, `2` usage or config error, `130` interrupted by SIGINT, `143`
-terminated by SIGTERM.
+`0` success, `1` failure, including an unexpected error, which is logged with its
+traceback, `2` usage or config error, `130` interrupted by SIGINT, `143` terminated by
+SIGTERM.
 
 ## Development
 
