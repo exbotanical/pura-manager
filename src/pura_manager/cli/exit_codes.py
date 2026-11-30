@@ -6,7 +6,6 @@ from music_manager_runtime.errors import (
     AbortedError,
     AppError,
     ConfigError,
-    MissingToolError,
     TerminatedError,
     UsageError,
 )
@@ -28,7 +27,6 @@ EXIT_CODES = ExitCodes(
         OSError: ExitCode.FAILURE,
         UsageError: ExitCode.USAGE,
         ConfigError: ExitCode.USAGE,
-        MissingToolError: ExitCode.USAGE,
         CycloptsError: ExitCode.USAGE,
         KeyboardInterrupt: ExitCode.INTERRUPTED,
         AbortedError: ExitCode.INTERRUPTED,

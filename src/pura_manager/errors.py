@@ -29,13 +29,5 @@ class PlanBlockedError(AppError):
     pass
 
 
-class InsufficientSpaceError(AppError):
-    pass
-
-
 class SourceChangedError(AppError):
-    pass
-
-
-class DeclinedError(AppError):
     pass
