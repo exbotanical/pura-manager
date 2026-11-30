@@ -43,6 +43,9 @@ def load_playlist(path: Path) -> LoadedPlaylist:
         return LoadedPlaylist(path, PlaylistFile.model_validate(data), None)
     except OSError as error:
         return LoadedPlaylist(path, None, str(error.strerror))
+    except UnicodeDecodeError as error:
+        problem = f"not UTF-8 text: {error.reason} at byte {error.start}"
+        return LoadedPlaylist(path, None, problem)
     except tomllib.TOMLDecodeError as error:
         return LoadedPlaylist(path, None, str(error))
     except ValidationError as error:

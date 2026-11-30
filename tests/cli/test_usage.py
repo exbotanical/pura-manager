@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from pura_manager.cli.commands import playlist as playlist_command
 from pura_manager.cli.exit_codes import ExitCode
 from tests.beets_fixture import AlbumSpec, TrackSpec
 from tests.cli.harness import make_environment
@@ -38,20 +39,25 @@ def test_invalid_config_exits_2(
     assert environment.run(capsys, "select", "list").code == ExitCode.USAGE
 
 
+def _fail_unexpectedly(*_: object) -> None:
+    message = "no handler expects this"
+    raise RuntimeError(message)
+
+
 def test_an_unexpected_error_is_logged_with_its_traceback(
-    environment: Environment, capsys: pytest.CaptureFixture[str]
+    environment: Environment,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # tomllib raises UnicodeDecodeError, which no handler expects, on Latin-1 text.
-    playlist = environment.root / "latin-1.toml"
-    _ = playlist.write_bytes('name = "Café"\n'.encode("latin-1"))
-    result = environment.run(capsys, "playlist", "check", str(playlist))
+    monkeypatch.setattr(playlist_command, "load_playlists", _fail_unexpectedly)
+    result = environment.run(capsys, "playlist", "check")
     log_file = environment.dirs.log_file
-    notice = f"unexpected UnicodeDecodeError; its traceback is in {log_file}"
+    notice = f"unexpected RuntimeError; its traceback is in {log_file}"
     text = log_file.read_text()
     assert (
         result.code,
         "Traceback (most recent call last):" in text,
-        "UnicodeDecodeError" in text,
+        "RuntimeError: no handler expects this" in text,
         "exit 1 after" in text,
         result.err.splitlines(),
     ) == (
