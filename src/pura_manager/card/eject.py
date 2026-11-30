@@ -8,11 +8,16 @@ from typing import TYPE_CHECKING
 from music_manager_runtime.processes import capture
 
 from pura_manager.errors import CardError
+from pura_manager.tools import Tool
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-    from music_manager_runtime.processes import CommandRunner
+    from music_manager_runtime.processes import (
+        CommandRunner,
+        CompletedCommand,
+        ToolSet,
+    )
 
     from pura_manager.card.identity import MountedCard
 
@@ -47,11 +52,13 @@ class Ejector:
     def __init__(
         self,
         runner: CommandRunner,
+        tools: ToolSet[Tool],
         environ: Mapping[str, str],
         read_stat: Callable[[str], str] = read_block_stat,
         clock: Clock | None = None,
     ) -> None:
         self._runner: CommandRunner = runner
+        self._udisksctl: str = tools.path(Tool.UDISKSCTL)
         self._environ: Mapping[str, str] = environ
         self._read_stat: Callable[[str], str] = read_stat
         self._clock: Clock = clock or Clock()
@@ -62,28 +69,31 @@ class Ejector:
         result = EjectResult()
         sync_mount(card.mount)
         self._wait_idle(card.disk)
-        unmount = ("udisksctl", "unmount", "-b", card.partition)
-        unmounted = capture(self._runner, unmount)
+        unmount = ("unmount", "-b", card.partition)
+        unmounted = self._udisks(unmount)
         if unmounted.returncode != 0:
             result.lines.extend(
                 [
                     unmounted.stderr.decode(errors="replace").strip(),
-                    f"unmount failed; run: {shlex.join(unmount)}",
+                    f"unmount failed; run: {_shown(unmount)}",
                 ]
             )
             return result
         result.unmounted = True
         result.lines.append(f"unmounted {card.partition}")
-        power_off = ("udisksctl", "power-off", "-b", card.disk)
+        power_off = ("power-off", "-b", card.disk)
         if SSH_VARIABLE in self._environ:
             result.lines.append(
-                f"power-off skipped in an ssh session; run: {shlex.join(power_off)}"
+                f"power-off skipped in an ssh session; run: {_shown(power_off)}"
             )
-        elif capture(self._runner, power_off).returncode != 0:
-            result.lines.append(f"power-off failed; run: {shlex.join(power_off)}")
+        elif self._udisks(power_off).returncode != 0:
+            result.lines.append(f"power-off failed; run: {_shown(power_off)}")
         else:
             result.lines.append(f"powered off {card.disk}; remove the card")
         return result
+
+    def _udisks(self, arguments: tuple[str, ...]) -> CompletedCommand:
+        return capture(self._runner, (self._udisksctl, *arguments))
 
     def _wait_idle(self, disk: str) -> None:
         deadline = self._clock.monotonic() + WRITEBACK_TIMEOUT_SECONDS
@@ -92,3 +102,8 @@ class Ejector:
                 message = f"{disk} still has requests in flight after 30 s"
                 raise CardError(message)
             self._clock.sleep(POLL_SECONDS)
+
+
+def _shown(arguments: tuple[str, ...]) -> str:
+    """Return the udisksctl command line that a person can run."""
+    return shlex.join((Tool.UDISKSCTL, *arguments))

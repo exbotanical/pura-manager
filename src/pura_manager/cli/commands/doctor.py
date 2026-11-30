@@ -1,12 +1,13 @@
-import shutil
 from importlib.metadata import version
 from typing import Annotated
 
 from cyclopts import App, Parameter
+from music_manager_runtime.dependencies import inspect_programs
 
 from pura_manager.cli.context import AppContext
 from pura_manager.cli.exit_codes import ExitCode
 from pura_manager.doctor.probes import PROBES, DoctorFacts
+from pura_manager.tools import PROGRAMS
 
 app = App(name="doctor", help="Check the config, tools, library, locks, and card.")
 
@@ -24,7 +25,7 @@ def doctor(*, ctx: Annotated[AppContext, Parameter(parse=False)]) -> ExitCode:
     facts = DoctorFacts(
         loaded=ctx.loaded,
         dirs=ctx.dirs,
-        which=shutil.which,
+        dependencies=inspect_programs(PROGRAMS, ctx.runner),
         version_of=version,
         locate=ctx.locate_card,
         lstat=ctx.lstat,

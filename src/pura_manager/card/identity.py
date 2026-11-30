@@ -7,18 +7,18 @@ from music_manager_runtime.processes import capture
 from pydantic import BaseModel, Field, ValidationError
 
 from pura_manager.errors import CardError
+from pura_manager.tools import Tool
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from music_manager_runtime.processes import CommandRunner
+    from music_manager_runtime.processes import CommandRunner, ToolSet
 
     from pura_manager.config.model import CardSettings
 
 
 EXFAT = "exfat"
-LSBLK = (
-    "lsblk",
+LSBLK_ARGUMENTS = (
     "--json",
     "--list",
     "-o",
@@ -69,10 +69,12 @@ class CardLocator:
     def __init__(
         self,
         runner: CommandRunner,
+        tools: ToolSet[Tool],
         settings: CardSettings,
         stat_device: Callable[[Path], int] = device_of,
     ) -> None:
         self._runner: CommandRunner = runner
+        self._lsblk: str = tools.path(Tool.LSBLK)
         self._settings: CardSettings = settings
         self._stat_device: Callable[[Path], int] = stat_device
 
@@ -110,7 +112,7 @@ class CardLocator:
         )
 
     def _devices(self) -> list[BlockDevice]:
-        result = capture(self._runner, LSBLK)
+        result = capture(self._runner, (self._lsblk, *LSBLK_ARGUMENTS))
         if result.returncode != 0:
             message = f"lsblk failed: {result.stderr.decode(errors='replace').strip()}"
             raise CardError(message)

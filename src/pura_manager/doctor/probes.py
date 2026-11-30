@@ -5,7 +5,12 @@ from importlib.resources import files
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, ClassVar, Literal, Protocol
 
-from music_manager_runtime.errors import AppError, ConfigError, LockHeldError
+from music_manager_runtime.errors import (
+    AppError,
+    ConfigError,
+    DependencyError,
+    LockHeldError,
+)
 from music_manager_runtime.lock import Flock
 from pydantic import TypeAdapter
 from rich.filesize import decimal
@@ -25,12 +30,17 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from music_manager_runtime.dependencies import DependencyReport
+
     from pura_manager.card.identity import MountedCard
     from pura_manager.config.model import Settings
     from pura_manager.dirs import PuraManagerDirs
+    from pura_manager.tools import Tool
 
-TOOLS = ("lsblk", "findmnt", "udisksctl")
 TESTED_RESOURCE = "tested.toml"
+# Why the card cannot be located: no such card, or lsblk is unusable.
+CARD_PROBLEMS = (CardError, DependencyError)
+type CardProblem = CardError | DependencyError
 _TESTED = TypeAdapter[dict[str, str]](dict[str, str])
 
 type Status = Literal["ok", "warn", "fail", "skipped"]
@@ -48,7 +58,7 @@ class DoctorFacts:
 
     loaded: Settings | ConfigError
     dirs: PuraManagerDirs
-    which: Callable[[str], str | None]
+    dependencies: DependencyReport[Tool]
     version_of: Callable[[str], str]
     locate: Callable[[], MountedCard]
     lstat: Callable[[Path], os.stat_result]
@@ -58,10 +68,10 @@ class DoctorFacts:
         return None if isinstance(self.loaded, ConfigError) else self.loaded
 
     @cached_property
-    def card(self) -> MountedCard | CardError:
+    def card(self) -> MountedCard | CardProblem:
         try:
             return self.locate()
-        except CardError as error:
+        except CARD_PROBLEMS as error:
             return error
 
     @cached_property
@@ -71,14 +81,14 @@ class DoctorFacts:
     @cached_property
     def tree(self) -> CardTree:
         card = self.card
-        if isinstance(card, CardError):
+        if isinstance(card, CARD_PROBLEMS):
             raise card
         return CardScanner(self.table, self.lstat).scan(card.mount)
 
     @cached_property
     def manifest(self) -> LoadedManifest:
         card = self.card
-        if isinstance(card, CardError):
+        if isinstance(card, CARD_PROBLEMS):
             raise card
         return ManifestStore(card.mount, card.uuid).load()
 
@@ -105,9 +115,9 @@ class ToolsProbe:
     name: ClassVar[str] = "tools"
 
     def run(self, facts: DoctorFacts) -> ProbeResult:
-        if missing := [tool for tool in TOOLS if facts.which(tool) is None]:
-            return ProbeResult("fail", f"not installed: {', '.join(missing)}")
-        return ProbeResult("ok", ", ".join(TOOLS))
+        report = facts.dependencies
+        detail = "; ".join(status.describe() for status in report.statuses)
+        return ProbeResult("fail" if report.failures else "ok", detail)
 
 
 class VersionsProbe:
@@ -172,7 +182,7 @@ class CardProbe:
         if facts.settings is None:
             return SKIPPED_CONFIG
         card = facts.card
-        if isinstance(card, CardError):
+        if isinstance(card, CARD_PROBLEMS):
             return ProbeResult("warn", str(card))
         return ProbeResult("ok", f"exFAT UUID {card.uuid}: {card.describe()}")
 
@@ -304,7 +314,7 @@ def _ready(facts: DoctorFacts) -> Ready | ProbeResult:
     if settings is None:
         return SKIPPED_CONFIG
     card = facts.card
-    if isinstance(card, CardError):
+    if isinstance(card, CARD_PROBLEMS):
         return ProbeResult("skipped", "card not mounted")
     return Ready(settings, card)
 

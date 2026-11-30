@@ -3,11 +3,13 @@ import os
 from pathlib import Path
 
 import pytest
+from music_manager_runtime.processes import ToolSet
 from music_manager_runtime.testing import RecordedRunner, Recording
 
-from pura_manager.card.identity import LSBLK, CardLocator, MountedCard
+from pura_manager.card.identity import LSBLK_ARGUMENTS, CardLocator, MountedCard
 from pura_manager.config.model import CardSettings
 from pura_manager.errors import CardError
+from pura_manager.tools import Tool
 
 UUID = "9C33-6BBD"
 SETTINGS = CardSettings(
@@ -19,6 +21,8 @@ SETTINGS = CardSettings(
     managed_file_warning=20000,
 )
 MOUNT = "/run/media/user/9C33-6BBD"
+LSBLK_PATH = "/usr/bin/lsblk"
+TOOLS = ToolSet({Tool.LSBLK: LSBLK_PATH})
 DISK = {
     "path": "/dev/sda",
     "pkname": None,
@@ -52,8 +56,9 @@ def _locator(
     partitions: list[dict[str, object]], device: int, code: int = 0
 ) -> CardLocator:
     output = json.dumps({"blockdevices": [DISK, *partitions]}).encode()
-    runner = RecordedRunner([(LSBLK, Recording(returncode=code, stdout=output))])
-    return CardLocator(runner, SETTINGS, lambda _: device)
+    recording = Recording(returncode=code, stdout=output)
+    runner = RecordedRunner([((LSBLK_PATH, *LSBLK_ARGUMENTS), recording)])
+    return CardLocator(runner, TOOLS, SETTINGS, lambda _: device)
 
 
 def test_matching_exfat() -> None:

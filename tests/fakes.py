@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from music_manager_runtime.testing import Recording
+
 from pura_manager.config.loader import load_settings
 from pura_manager.library.records import (
     AlbumRecord,
@@ -21,6 +23,14 @@ if TYPE_CHECKING:
     from pura_manager.config.model import Settings
 
 MUSIC = Path("/library/Music")
+# What supported versions of lsblk and udisksctl print when asked for them.
+VERSION_RECORDINGS = (
+    (("*/lsblk", "--version"), Recording(stdout=b"lsblk from util-linux 2.41.2\n")),
+    (
+        ("*/udisksctl", "info", "-p", "Manager"),
+        Recording(stdout=b"    Version:                    2.10.1\n"),
+    ),
+)
 
 
 @dataclass(frozen=True, slots=True)

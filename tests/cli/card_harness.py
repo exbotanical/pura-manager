@@ -6,17 +6,18 @@ from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
 from music_manager_runtime.signals import ShutdownController
-from music_manager_runtime.testing import RecordedRunner, Recording
+from music_manager_runtime.testing import RecordedRunner, Recording, fake_tools
 from rich.console import Console
 
 from pura_manager.adapters.kernel import syncfs
-from pura_manager.card.identity import LSBLK
+from pura_manager.card.identity import LSBLK_ARGUMENTS
 from pura_manager.card.manifest import Deleted, ManifestStore, Restamped
 from pura_manager.cli.context import AppContext
 from pura_manager.cli.main import invoker
 from pura_manager.config.loader import load_settings
 from tests.beets_fixture import AlbumSpec, TrackSpec
 from tests.cli.harness import CARD_UUID, Environment, Result, make_environment
+from tests.fakes import VERSION_RECORDINGS
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -68,7 +69,10 @@ def lsblk_recording(card: Path) -> tuple[tuple[str, ...], Recording]:
             },
         ]
     }
-    return (LSBLK, Recording(stdout=json.dumps(devices).encode()))
+    return (
+        ("*/lsblk", *LSBLK_ARGUMENTS),
+        Recording(stdout=json.dumps(devices).encode()),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,7 +105,9 @@ class CardEnvironment:
     def runner_with(self, *commands: tuple[tuple[str, ...], int]) -> RecordedRunner:
         """Return a runner that answers lsblk and each command with its status."""
         recordings = [(argv, Recording(returncode=code)) for argv, code in commands]
-        return RecordedRunner([lsblk_recording(self.card), *recordings])
+        return RecordedRunner(
+            [*VERSION_RECORDINGS, lsblk_recording(self.card), *recordings]
+        )
 
     def run(
         self, command: Callable[[AppContext], object], context: AppContext | None = None
@@ -130,6 +136,7 @@ def make_card_environment(
     env = make_environment(root, monkeypatch, *extra, albums=albums, real_audio=True)
     card = root / "card"
     card.mkdir()
+    monkeypatch.setenv("PATH", fake_tools(root / "bin", ("lsblk", "udisksctl")))
     return CardEnvironment(env, card)
 
 

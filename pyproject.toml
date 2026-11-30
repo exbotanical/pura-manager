@@ -10,6 +10,7 @@ dependencies = [
   "cyclopts>=5.5.3",
   "music-manager-runtime @ git+https://github.com/exbotanical/music-manager-runtime@v0.1.0",
   "mutagen==1.48.1",
+  "packaging>=26.4",
   "pillow>=13.0.0",
   "pydantic>=2.14.4",
   "rich>=15.0.0",

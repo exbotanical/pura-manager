@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import pytest
+from music_manager_runtime.testing import fake_tools
 
 from pura_manager.cli.main import main
 from pura_manager.dirs import APP_NAME, PuraManagerDirs
@@ -79,6 +80,8 @@ def make_environment(
         "XDG_STATE_HOME",
     ):
         monkeypatch.setenv(variable, str(root / variable.lower()))
+    # No external program is on PATH unless a test provides it.
+    monkeypatch.setenv("PATH", fake_tools(root / "no-tools", ()))
     beets = build_library(
         root / "beets", albums, write_files=True, real_audio=real_audio
     )

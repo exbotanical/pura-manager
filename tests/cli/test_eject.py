@@ -34,8 +34,8 @@ def test_exit_code_follows_unmount(
 ) -> None:
     ctx = card_env.context()
     ctx.runner = card_env.runner_with(
-        (("udisksctl", "unmount", "-b", "/dev/sda1"), code),
-        (("udisksctl", "power-off", "-b", "/dev/sda"), 0),
+        (("*/udisksctl", "unmount", "-b", "/dev/sda1"), code),
+        (("*/udisksctl", "power-off", "-b", "/dev/sda"), 0),
     )
     ctx.read_stat = lambda _: "0 0 0 0 0 0 0 0 0 0 0\n"
     assert card_env.run(_eject, ctx).code == expected

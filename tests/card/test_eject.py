@@ -1,17 +1,20 @@
 from pathlib import Path
 
 import pytest
+from music_manager_runtime.processes import ToolSet
 from music_manager_runtime.testing import RecordedRunner, Recording
 
 from pura_manager.card.eject import Clock, Ejector
 from pura_manager.card.identity import MountedCard
 from pura_manager.errors import CardError
+from pura_manager.tools import Tool
 
 CARD = MountedCard(
     "/dev/sda1", "/dev/sda", Path("/media/card"), "9C33-6BBD", "usb", "", ""
 )
-UNMOUNT = ("udisksctl", "unmount", "-b", "/dev/sda1")
-POWER_OFF = ("udisksctl", "power-off", "-b", "/dev/sda")
+UDISKSCTL_PATH = "/usr/bin/udisksctl"
+UNMOUNT = (UDISKSCTL_PATH, "unmount", "-b", "/dev/sda1")
+POWER_OFF = (UDISKSCTL_PATH, "power-off", "-b", "/dev/sda")
 
 
 def _stat(in_flight: int) -> str:
@@ -39,6 +42,7 @@ def _eject(
     fake = FakeClock()
     ejector = Ejector(
         RecordedRunner(recordings),
+        ToolSet({Tool.UDISKSCTL: UDISKSCTL_PATH}),
         environ,
         lambda _: _stat(next(readings)),
         Clock(fake.monotonic, fake.sleep),

@@ -5,6 +5,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Self
 
 from music_manager_runtime.cli import write_notice
+from music_manager_runtime.dependencies import ensure_programs
 from music_manager_runtime.lock import Flock
 from music_manager_runtime.progress import (
     HeartbeatProgress,
@@ -23,14 +24,16 @@ from pura_manager.cli.prompts import confirm
 from pura_manager.dirs import APP_NAME
 from pura_manager.selection.store import RuleStore
 from pura_manager.sync.session import SyncInputs
+from pura_manager.tools import LSBLK, Tool
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
     from types import TracebackType
 
+    from music_manager_runtime.dependencies import ExternalProgram
     from music_manager_runtime.errors import ConfigError
-    from music_manager_runtime.processes import CommandRunner
+    from music_manager_runtime.processes import CommandRunner, ToolSet
     from music_manager_runtime.signals import ShutdownController
 
     from pura_manager.config.model import Settings
@@ -102,8 +105,14 @@ class AppContext:
             verbose=self.verbose,
         )
 
+    def tools(self, *programs: ExternalProgram[Tool]) -> ToolSet[Tool]:
+        """Return the paths of ``programs``, or raise naming each unusable one."""
+        return ensure_programs(programs, self.runner)
+
     def locate_card(self) -> MountedCard:
-        return CardLocator(self.runner, self.settings.card, self.stat_device).locate()
+        settings = self.settings.card
+        tools = self.tools(LSBLK)
+        return CardLocator(self.runner, tools, settings, self.stat_device).locate()
 
     def sync_inputs(self, card: MountedCard) -> SyncInputs:
         return SyncInputs(

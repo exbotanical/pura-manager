@@ -3,8 +3,14 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import pytest
-from music_manager_runtime.errors import ConfigError
-from music_manager_runtime.testing import FLOCK_HOLDER, hold_lock
+from music_manager_runtime.dependencies import inspect_programs
+from music_manager_runtime.errors import ConfigError, DependencyError
+from music_manager_runtime.testing import (
+    FLOCK_HOLDER,
+    RecordedRunner,
+    fake_tools,
+    hold_lock,
+)
 
 from pura_manager.card.identity import MountedCard
 from pura_manager.card.manifest import Intent, ManifestStore, Restamped
@@ -27,8 +33,9 @@ from pura_manager.doctor.probes import (
     VersionsProbe,
 )
 from pura_manager.errors import CardError
+from pura_manager.tools import PROGRAMS
 from tests.beets_fixture import AlbumSpec, TrackSpec, build_library
-from tests.fakes import make_settings
+from tests.fakes import VERSION_RECORDINGS, make_settings
 from tests.manifest_entries import audio
 
 if TYPE_CHECKING:
@@ -48,9 +55,8 @@ class World:
     root: Path
     settings: Settings | ConfigError
     card_found: bool = True
-    tools: dict[str, str | None] = field(
-        default_factory=lambda: dict.fromkeys(("lsblk", "findmnt", "udisksctl"), "/x")
-    )
+    lsblk_usable: bool = True
+    tools: list[str] = field(default_factory=lambda: ["lsblk", "udisksctl"])
     versions: dict[str, str] = field(default_factory=lambda: dict(TESTED))
     unresolvable: set[str] = field(default_factory=set[str])
 
@@ -65,7 +71,11 @@ class World:
         return DoctorFacts(
             loaded=self.settings,
             dirs=dirs,
-            which=self.tools.get,
+            dependencies=inspect_programs(
+                PROGRAMS,
+                RecordedRunner(VERSION_RECORDINGS),
+                fake_tools(self.root / "bin", self.tools),
+            ),
             version_of=self.versions.__getitem__,
             locate=self._locate,
             lstat=self._lstat,
@@ -77,6 +87,8 @@ class World:
         return store
 
     def _locate(self) -> MountedCard:
+        if not self.lsblk_usable:
+            raise DependencyError(["lsblk: version 2.36 is outside >=2.37"])
         if not self.card_found:
             message = "no filesystem has UUID 9C33-6BBD"
             raise CardError(message)
@@ -120,8 +132,12 @@ def _no_card(world: World) -> None:
     world.card_found = False
 
 
+def _unusable_lsblk(world: World) -> None:
+    world.lsblk_usable = False
+
+
 def _missing_tool(world: World) -> None:
-    world.tools["udisksctl"] = None
+    world.tools.remove("udisksctl")
 
 
 def _old_beets(world: World) -> None:
@@ -179,9 +195,11 @@ CASES: list[tuple[type[Probe], Callable[[World], None], str]] = [
     (LockProbe, _bad_config, "skipped"),
     (CardProbe, _no_change, "ok"),
     (CardProbe, _no_card, "warn"),
+    (CardProbe, _unusable_lsblk, "warn"),
     (CardProbe, _bad_config, "skipped"),
     (FreeSpaceProbe, _no_change, "ok"),
     (FreeSpaceProbe, _no_card, "skipped"),
+    (FreeSpaceProbe, _unusable_lsblk, "skipped"),
     (ManifestProbe, _managed_file, "ok"),
     (ManifestProbe, _pending, "warn"),
     (ManifestProbe, _corrupt_manifest, "fail"),
