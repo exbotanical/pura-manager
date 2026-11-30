@@ -11,10 +11,10 @@ from pura_manager.card.scan import PARTIAL_SUFFIX, ROOT
 if TYPE_CHECKING:
     from pathlib import Path, PurePosixPath
 
+    from music_manager_runtime.progress import ProgressSink
     from music_manager_runtime.signals import ShutdownController
 
     from pura_manager.card.manifest import FileEntry, ManifestStore
-    from pura_manager.runtime.progress import ProgressSink
 
 log = logging.getLogger(__name__)
 
@@ -49,6 +49,7 @@ class CardWriter:
         target = self._root / path
         partial = target.with_name(target.name + PARTIAL_SUFFIX)
         self._make_parents(path)
+        self._progress.started(path)
         try:
             self._copy(source, partial)
             self._store.append(
@@ -59,7 +60,7 @@ class CardWriter:
         except BaseException:
             partial.unlink(missing_ok=True)
             raise
-        self._progress.file_done(path)
+        self._progress.finished(path)
         log.info("wrote %s", path)
 
     def delete(self, path: PurePosixPath, stop_at: PurePosixPath) -> None:

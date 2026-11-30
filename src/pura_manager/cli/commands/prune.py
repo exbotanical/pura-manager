@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from cyclopts import App, Parameter
+from music_manager_runtime.progress import ProgressState
 from rich.filesize import decimal
 
 from pura_manager.card.manifest import ManifestStore
@@ -11,7 +12,6 @@ from pura_manager.cli.exit_codes import ExitCode
 from pura_manager.cli.render import plural
 from pura_manager.exfat.upcase import UpcaseTable
 from pura_manager.reconcile.prune import build_prune_plan
-from pura_manager.runtime.progress import ProgressState
 from pura_manager.sync.recovery import card_sha256, plan_recovery
 
 app = App(

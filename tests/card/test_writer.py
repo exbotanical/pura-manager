@@ -1,15 +1,15 @@
 import json
 import signal
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePath, PurePosixPath
 from typing import override
 
 import pytest
 from music_manager_runtime.errors import AbortedError
+from music_manager_runtime.progress import ProgressState
 from music_manager_runtime.signals import ShutdownController
 
 from pura_manager.card.manifest import ManifestStore
 from pura_manager.card.writer import CardWriter
-from pura_manager.runtime.progress import ProgressState
 from tests.manifest_entries import audio
 
 UUID = "9C33-6BBD"
@@ -17,14 +17,16 @@ TARGET = PurePosixPath("Music/A/B/01 One.flac")
 
 
 class CountingProgress(ProgressState):
+    """Records each flushed chunk with the file then in progress."""
+
     def __init__(self) -> None:
         super().__init__()
-        self.chunks: list[int] = []
+        self.chunks: list[tuple[int, PurePath | None]] = []
 
     @override
     def flushed(self, nbytes: int) -> None:
         super().flushed(nbytes)
-        self.chunks.append(nbytes)
+        self.chunks.append((nbytes, self.snapshot().oldest))
 
 
 def _writer(
@@ -76,7 +78,12 @@ def test_progress_counts_flushed_bytes(tmp_path: Path) -> None:
     progress = CountingProgress()
     writer, _ = _writer(card, ShutdownController(lambda _: None), progress)
     writer.write(_source(tmp_path, 10240), TARGET, audio(), None)
-    assert (progress.chunks, progress.snapshot().files_done) == ([4096, 4096, 2048], 1)
+    after = progress.snapshot()
+    assert (progress.chunks, after.files_done, after.oldest) == (
+        [(4096, TARGET), (4096, TARGET), (2048, TARGET)],
+        1,
+        None,
+    )
 
 
 def test_delete_removes_emptied_parents(tmp_path: Path) -> None:

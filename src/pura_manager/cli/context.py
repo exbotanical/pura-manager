@@ -5,6 +5,13 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Self
 
 from music_manager_runtime.lock import Flock
+from music_manager_runtime.progress import (
+    HeartbeatProgress,
+    ProgressSink,
+    ProgressState,
+    RichProgress,
+    redraws_in_place,
+)
 from rich.console import Console
 
 from pura_manager.adapters.beets_library import open_library
@@ -13,12 +20,6 @@ from pura_manager.card.eject import read_block_stat
 from pura_manager.card.identity import CardLocator, MountedCard, device_of
 from pura_manager.cli.prompts import confirm
 from pura_manager.dirs import APP_NAME
-from pura_manager.runtime.progress import (
-    HeartbeatProgress,
-    ProgressSink,
-    ProgressState,
-    RichProgress,
-)
 from pura_manager.selection.store import RuleStore
 from pura_manager.sync.session import SyncInputs
 
@@ -95,11 +96,12 @@ class AppContext:
     def progress(self) -> ProgressSink:
         if self.quiet:
             return ProgressState()
-        if self.notices.is_terminal:
-            return RichProgress(self.notices, verbose=self.verbose)
+        if redraws_in_place(self.notices):
+            return RichProgress(self.notices, prefix=APP_NAME, verbose=self.verbose)
         return HeartbeatProgress(
             self.notices.out,
             self.settings.output.heartbeat_seconds,
+            prefix=APP_NAME,
             verbose=self.verbose,
         )
 

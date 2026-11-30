@@ -80,7 +80,7 @@ the defaults marked "device" below; a key set in `config.toml` overrides them.
 | `logging.level` | `INFO` | log level |
 | `logging.max_bytes` | `5242880` | log size before rotation |
 | `logging.backup_count` | `5` | rotated logs kept |
-| `output.heartbeat_seconds` | `10` | progress line interval when stderr is not a terminal |
+| `output.heartbeat_seconds` | `10` | progress line interval when stderr is not a terminal that can move its cursor |
 
 ## Card names
 
