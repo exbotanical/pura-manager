@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#desc           :Runs every gate: the runtime source, format, lint, type check, and the unit tests with coverage.
+#desc           :Runs every gate: the runtime source, lock file, format, lint, type check, import contracts, and the unit tests with coverage.
 #===============================================================================
 
 set -euo pipefail
@@ -30,9 +30,11 @@ main() {
   root=$(CDPATH="" cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
   cd -- "$root"
   check_runtime_source
+  uv lock --check
   uv run --frozen ruff format --check .
   uv run --frozen ruff check .
   uv run --frozen basedpyright
+  uv run --frozen lint-imports
   uv run --frozen pytest --cov --cov-report=term-missing
 }
 

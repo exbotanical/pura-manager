@@ -173,6 +173,6 @@ SIGTERM.
 
 ```sh
 uv sync --locked
-scripts/check.bash             # runtime source, format, lint, type check, tests with coverage
+scripts/check.bash             # runtime source, lock, format, lint, types, imports, tests
 scripts/make_fixtures.bash     # regenerates tests/fixtures/audio with ffmpeg
 ```

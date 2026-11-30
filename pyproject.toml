@@ -25,6 +25,7 @@ dev = [
   "basedpyright==1.40.2",
   "coverage==7.17.5",
   "hypothesis==6.170.24",
+  "import-linter==2.17",
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
   "ruff==0.17.6",
@@ -94,6 +95,29 @@ stubPath = "typings"
 executionEnvironments = [
   { root = "src/pura_manager/adapters", reportAny = "none" },
 ]
+
+[tool.importlinter]
+# The library is a root package so that a contract can name its testing module.
+root_packages = ["pura_manager", "music_manager_runtime"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "the application imports no test helper"
+type = "forbidden"
+source_modules = ["pura_manager"]
+forbidden_modules = ["music_manager_runtime.testing"]
+
+[[tool.importlinter.contracts]]
+name = "only the beets adapters import beets"
+type = "protected"
+protected_modules = ["beets"]
+allowed_importers = ["pura_manager.adapters"]
+
+[[tool.importlinter.contracts]]
+name = "only the command line imports cyclopts"
+type = "protected"
+protected_modules = ["cyclopts"]
+allowed_importers = ["pura_manager.cli", "music_manager_runtime.cli"]
 
 [tool.pytest]
 minversion = "9.0"
