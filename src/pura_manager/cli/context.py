@@ -28,12 +28,12 @@ if TYPE_CHECKING:
     from types import TracebackType
 
     from music_manager_runtime.errors import ConfigError
+    from music_manager_runtime.processes import CommandRunner
     from music_manager_runtime.signals import ShutdownController
 
     from pura_manager.config.model import Settings
     from pura_manager.dirs import PuraManagerDirs
     from pura_manager.library.reader import LibraryReader
-    from pura_manager.runtime.processes import CommandRunner
 
 
 def write_notice(console: Console, message: str) -> None:

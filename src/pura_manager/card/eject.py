@@ -5,13 +5,17 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
+from music_manager_runtime.processes import capture
+
 from pura_manager.errors import CardError
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
+    from music_manager_runtime.processes import CommandRunner
+
     from pura_manager.card.identity import MountedCard
-    from pura_manager.runtime.processes import CommandRunner
+
 
 SYS_BLOCK = Path(os.sep, "sys", "block")
 # /sys/block/<disk>/stat field 9 (index 8) counts the requests in flight.
@@ -59,7 +63,7 @@ class Ejector:
         sync_mount(card.mount)
         self._wait_idle(card.disk)
         unmount = ("udisksctl", "unmount", "-b", card.partition)
-        unmounted = self._runner.run(unmount)
+        unmounted = capture(self._runner, unmount)
         if unmounted.returncode != 0:
             result.lines.extend(
                 [
@@ -75,7 +79,7 @@ class Ejector:
             result.lines.append(
                 f"power-off skipped in an ssh session; run: {shlex.join(power_off)}"
             )
-        elif self._runner.run(power_off).returncode != 0:
+        elif capture(self._runner, power_off).returncode != 0:
             result.lines.append(f"power-off failed; run: {shlex.join(power_off)}")
         else:
             result.lines.append(f"powered off {card.disk}; remove the card")

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Annotated
 
+from music_manager_runtime.processes import capture
 from pydantic import BaseModel, Field, ValidationError
 
 from pura_manager.errors import CardError
@@ -10,8 +11,10 @@ from pura_manager.errors import CardError
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from music_manager_runtime.processes import CommandRunner
+
     from pura_manager.config.model import CardSettings
-    from pura_manager.runtime.processes import CommandRunner
+
 
 EXFAT = "exfat"
 LSBLK = (
@@ -107,7 +110,7 @@ class CardLocator:
         )
 
     def _devices(self) -> list[BlockDevice]:
-        result = self._runner.run(LSBLK)
+        result = capture(self._runner, LSBLK)
         if result.returncode != 0:
             message = f"lsblk failed: {result.stderr.decode(errors='replace').strip()}"
             raise CardError(message)

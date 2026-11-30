@@ -6,6 +6,7 @@ from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
 from music_manager_runtime.signals import ShutdownController
+from music_manager_runtime.testing import RecordedRunner, Recording
 from rich.console import Console
 
 from pura_manager.adapters.kernel import syncfs
@@ -16,7 +17,6 @@ from pura_manager.cli.main import invoke
 from pura_manager.config.loader import load_settings
 from tests.beets_fixture import AlbumSpec, TrackSpec
 from tests.cli.harness import CARD_UUID, Environment, Result, make_environment
-from tests.fakes import RecordedRunner, Recording
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence

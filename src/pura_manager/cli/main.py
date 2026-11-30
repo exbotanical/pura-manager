@@ -10,6 +10,7 @@ from cyclopts import CycloptsError, Parameter
 from music_manager_runtime.errors import AppError, ConfigError
 from music_manager_runtime.logs import LoggingSession, RedactingFilter
 from music_manager_runtime.priority import lower_priority
+from music_manager_runtime.processes import ChildRegistry, SubprocessRunner
 from music_manager_runtime.signals import ShutdownController
 from rich.console import Console
 
@@ -18,7 +19,6 @@ from pura_manager.cli.context import AppContext, write_notice
 from pura_manager.cli.exit_codes import EXIT_CODES, ExitCode
 from pura_manager.config.loader import load_settings
 from pura_manager.dirs import APP_NAME, PuraManagerDirs
-from pura_manager.runtime.processes import SubprocessRunner
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -59,11 +59,14 @@ def launch(
         lower_priority(loaded.resources)
     command, bound, ignored = app.parse_args(tokens, exit_on_error=False)
     notices = Console(stderr=True, soft_wrap=True)
+    shutdown = shutdown_controller(notices)
+    children = ChildRegistry()
+    shutdown.on_abort(children.terminate_all)
     context = AppContext(
         loaded=loaded,
         dirs=dirs,
-        runner=SubprocessRunner(),
-        shutdown=shutdown_controller(notices),
+        runner=SubprocessRunner(children),
+        shutdown=shutdown,
         verbose=verbose,
         quiet=quiet,
         notices=notices,
