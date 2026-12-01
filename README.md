@@ -82,6 +82,10 @@ the defaults marked "device" below; a key set in `config.toml` overrides them.
 | `logging.backup_count`       | `5`                                              | rotated logs kept                                                             |
 | `output.heartbeat_seconds`   | `10`                                             | progress line interval when stderr is not a terminal that can move its cursor |
 
+`resources.nice` must be at least the niceness at which pura-manager starts,
+because a process without CAP_SYS_NICE can only raise its niceness; a lower value
+stops the command with a configuration error and exit code 2.
+
 ## Card names
 
 Each card path component (folders, audio, art, and playlist files) is the library
