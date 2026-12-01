@@ -191,8 +191,8 @@ message that breaks the Conventional Commits rules of
 `@commitlint/config-conventional`, which `[tool.commitizen]` in `pyproject.toml`
 encodes. GitHub Actions runs `scripts/check.bash` on each push to `master` and on
 each pull request against `master`. A second job runs every hook on every file
-and, on a pull request, applies the commit-msg rules to each commit of the pull
-request.
+and, on a pull request that Dependabot did not open, applies the commit-msg rules
+to each commit of the pull request.
 
 Each week, Dependabot opens one pull request that updates the actions, the hook
 revisions, the uv dependencies, and `uv.lock`. The `ruff-pre-commit` hook revision
