@@ -59,7 +59,6 @@ the defaults marked "device" below; a key set in `config.toml` overrides them.
 | `device.model`               | `shanling-m0-pura`                               | player model                                                                  |
 | `library.database`           | `~/.local/share/beets/library.db`                | beets database, opened read-only                                              |
 | `library.directory`          | `~/Music`                                        | beets `directory`; item paths are relative to it                              |
-| `library.archive_subfolder`  | `music_archive`                                  | leading folder dropped from card paths                                        |
 | `library.field_types`        | `{ missing = "int" }`                            | beets flexible field types (`int`, `float`, `bool`, `date`)                   |
 | `library.manager_lock`       | `~/.local/state/beets-manager/mutate.lock`       | beets-manager's lock, held shared while reading                               |
 | `card.uuid`                  | none                                             | exFAT UUID of the card, as `XXXX-XXXX`                                        |

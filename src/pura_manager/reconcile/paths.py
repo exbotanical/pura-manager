@@ -12,16 +12,13 @@ if TYPE_CHECKING:
 def card_path(item_path: Path, settings: Settings) -> PurePosixPath | None:
     """Return where the card holds ``item_path``, or None outside the library.
 
-    The card path is the library-relative path, without a leading archive
-    subfolder, under the card's music root, with ``[names].replace`` applied to
-    each component.
+    The card path is the library-relative path under the card's music root,
+    with ``[names].replace`` applied to each component.
     """
-    library = settings.library
-    if not item_path.is_relative_to(library.directory):
+    directory = settings.library.directory
+    if not item_path.is_relative_to(directory):
         return None
-    parts = item_path.relative_to(library.directory).parts
-    if parts[:1] == (library.archive_subfolder,):
-        parts = parts[1:]
+    parts = item_path.relative_to(directory).parts
     return card_components(settings, settings.card.music_root, *parts)
 
 

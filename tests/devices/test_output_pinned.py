@@ -46,7 +46,7 @@ def test_card_paths_genres_and_playlist_bytes(tmp_path: Path) -> None:
             1,
             "Steve Reich",
             "Drumming",
-            scenario.music / "music_archive/Steve Reich/Drumming (1971)",
+            scenario.music / "Steve Reich/Drumming (1971)",
             ("Part I", "Part II \U0001d15f"),
             genres=("Process Music", "American Minimalism"),
         )

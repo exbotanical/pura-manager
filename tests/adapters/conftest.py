@@ -12,7 +12,7 @@ ALBUMS = (
     AlbumSpec(
         "Steve Reich",
         "Drumming",
-        "music_archive/Steve Reich/Drumming (1971)",
+        "Steve Reich/Drumming (1971)",
         (TrackSpec("Part I", 1), TrackSpec("Part II", 2)),
         year=1971,
         genres=("American Minimalism", "Process Music"),

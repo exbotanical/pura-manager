@@ -10,25 +10,29 @@ from tests.fakes import MUSIC, make_settings
     ("item_path", "expected"),
     [
         (
-            MUSIC / "music_archive/Steve Reich/Drumming (1971)/01 Part I.flac",
-            PurePosixPath("Music/Steve Reich/Drumming (1971)/01 Part I.flac"),
-        ),
-        (
             MUSIC / "Lucrecia Dalt/Anticlines (2018)/10 Helio Tanz.flac",
             PurePosixPath("Music/Lucrecia Dalt/Anticlines (2018)/10 Helio Tanz.flac"),
         ),
         (
-            MUSIC / "Steve Reich/music_archive/01.flac",
-            PurePosixPath("Music/Steve Reich/music_archive/01.flac"),
+            MUSIC / "music_archive/Steve Reich/01.flac",
+            PurePosixPath("Music/music_archive/Steve Reich/01.flac"),
         ),
         (Path("/elsewhere/a.flac"), None),
     ],
-    ids=["archive-stripped", "kept", "inner-archive-kept", "outside"],
+    ids=["kept", "leading-folder-kept", "outside"],
 )
 def test_card_path(
     tmp_path: Path, item_path: Path, expected: PurePosixPath | None
 ) -> None:
     assert card_path(item_path, make_settings(tmp_path)) == expected
+
+
+def test_directory_setting(tmp_path: Path) -> None:
+    music = Path("/home/u/archive/music")
+    settings = make_settings(tmp_path, music=music)
+    assert card_path(music / "Artist/Album (1999)/01 X.flac", settings) == (
+        PurePosixPath("Music/Artist/Album (1999)/01 X.flac")
+    )
 
 
 def test_music_root_setting(tmp_path: Path) -> None:

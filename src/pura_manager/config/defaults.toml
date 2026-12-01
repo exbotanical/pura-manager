@@ -9,7 +9,6 @@ model = "shanling-m0-pura"
 [library]
 database = "~/.local/share/beets/library.db"
 directory = "~/Music"
-archive_subfolder = "music_archive"
 field_types = { missing = "int" }
 manager_lock = "~/.local/state/beets-manager/mutate.lock"
 

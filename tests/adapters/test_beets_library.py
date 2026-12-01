@@ -28,7 +28,6 @@ def library_settings(database: Path, music: Path, state: Path) -> LibrarySetting
     return LibrarySettings(
         database=database,
         directory=music,
-        archive_subfolder="music_archive",
         field_types={"missing": "int"},
         manager_lock=state / "mutate.lock",
     )
@@ -131,7 +130,7 @@ def test_records_carry_paths_and_genres(
         absent,
     ) == (
         ("American Minimalism", "Process Music"),
-        beets_db.music / "music_archive/Steve Reich/Drumming (1971)/01 Part I.flac",
+        beets_db.music / "Steve Reich/Drumming (1971)/01 Part I.flac",
         "FLAC",
         (1, 1),
         True,

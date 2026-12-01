@@ -88,11 +88,9 @@ def test_unresolvable_blocks(tmp_path: Path) -> None:
 
 def test_collision(tmp_path: Path) -> None:
     scenario = Scenario.create(tmp_path)
-    archived = scenario.album(
-        FakeAlbum(1, "A", "One", scenario.music / "music_archive/A/One")
-    )
-    current = scenario.album(FakeAlbum(2, "A", "One", scenario.music / "a/one"))
-    plan = scenario.plan(scenario.wanted([archived, current]), {})
+    upper = scenario.album(FakeAlbum(1, "A", "One", scenario.music / "A/One"))
+    lower = scenario.album(FakeAlbum(2, "A", "One", scenario.music / "a/one"))
+    plan = scenario.plan(scenario.wanted([upper, lower]), {})
     assert sorted({finding.check for finding in plan.blocking}) == ["collision"]
 
 

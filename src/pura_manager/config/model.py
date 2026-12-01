@@ -63,7 +63,6 @@ class LibrarySettings(FrozenModel):
     database: AbsolutePath
     # Must equal beets' directory, against which the database stores item paths.
     directory: AbsolutePath
-    archive_subfolder: Annotated[str, Field(min_length=1)]
     field_types: dict[str, FieldType]
     manager_lock: AbsolutePath
 

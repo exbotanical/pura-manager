@@ -16,7 +16,7 @@ def _playlist(name: str, *entries: TrackEntry) -> LoadedPlaylist:
 
 def test_selected_album_with_art_and_genre(tmp_path: Path) -> None:
     scenario = Scenario.create(tmp_path)
-    folder = scenario.music / "music_archive/Steve Reich/Drumming (1971)"
+    folder = scenario.music / "Steve Reich/Drumming (1971)"
     record = scenario.album(
         FakeAlbum(1, "Steve Reich", "Drumming", folder, ("A", "B"), genres=("Process",))
     )

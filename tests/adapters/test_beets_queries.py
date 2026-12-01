@@ -69,7 +69,7 @@ def test_albums_by_selector(
 def test_items_under_selects_albums_and_items(
     beets_db: BeetsDatabase, tmp_path: Path
 ) -> None:
-    folder = beets_db.music / "music_archive/Steve Reich"
+    folder = beets_db.music / "Steve Reich"
     settings = library_settings(beets_db.database, beets_db.music, tmp_path)
     with open_library(settings) as reader:
         albums = [album.album for album in reader.albums(ItemsUnder(folder))]

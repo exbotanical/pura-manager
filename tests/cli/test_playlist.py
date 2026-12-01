@@ -39,7 +39,7 @@ def test_check_reports_zero_and_several(
     directory = _write(environment, late=LATE_NIGHT, good=GOOD)
     result = environment.run(capsys, "playlist", "check")
     late = directory / "late.toml"
-    drumming = environment.beets.music / "music_archive/Steve Reich/Drumming (1971)"
+    drumming = environment.beets.music / "Steve Reich/Drumming (1971)"
     pulses = environment.beets.music / "Steve Reich/Music for 18 Musicians (1978)/01"
     assert (result.code, result.out.splitlines()) == (
         ExitCode.FAILURE,
