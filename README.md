@@ -178,10 +178,13 @@ scripts/check.bash             # runtime source, lock, format, lint, types, impo
 scripts/make_fixtures.bash     # regenerates tests/fixtures/audio with ffmpeg
 ```
 
-Before each commit, the hooks of `.pre-commit-config.yaml` run `uv lock`,
-`ruff check --fix`, `ruff format`, and `lint-imports`; a hook that changes a file
+Before each commit, the hooks of `.pre-commit-config.yaml` end each text file with
+one newline, remove trailing whitespace, and run `uv lock`, `ruff check --fix`,
+`ruff format`, `tombi format` and `tombi lint` on TOML files, `yamllint` on YAML
+files, `mdformat` on Markdown files, and `lint-imports`; a hook that changes a file
 stops the commit so that the change can be staged. The commit-msg hook rejects a
 message that breaks the Conventional Commits rules of
 `@commitlint/config-conventional`, which `[tool.commitizen]` in `pyproject.toml`
 encodes. GitHub Actions runs `scripts/check.bash` on each push to `master` and on
-each pull request against `master`.
+each pull request against `master`, and a second job runs every hook on every
+file.
