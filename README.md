@@ -173,6 +173,15 @@ SIGTERM.
 
 ```sh
 uv sync --locked
+uv run pre-commit install      # git hooks, once per clone
 scripts/check.bash             # runtime source, lock, format, lint, types, imports, tests
 scripts/make_fixtures.bash     # regenerates tests/fixtures/audio with ffmpeg
 ```
+
+Before each commit, the hooks of `.pre-commit-config.yaml` run `uv lock`,
+`ruff check --fix`, `ruff format`, and `lint-imports`; a hook that changes a file
+stops the commit so that the change can be staged. The commit-msg hook rejects a
+message that breaks the Conventional Commits rules of
+`@commitlint/config-conventional`, which `[tool.commitizen]` in `pyproject.toml`
+encodes. GitHub Actions runs `scripts/check.bash` on each push to `master` and on
+each pull request against `master`.
