@@ -54,33 +54,33 @@ the genre written to copies, the art modes it converts, the highest code point i
 opens in a file name, and the steps printed after a sync. The device also supplies
 the defaults marked "device" below; a key set in `config.toml` overrides them.
 
-| Key | Default | Meaning |
-| --- | --- | --- |
-| `device.model` | `shanling-m0-pura` | player model |
-| `library.database` | `~/.local/share/beets/library.db` | beets database, opened read-only |
-| `library.directory` | `~/Music` | beets `directory`; item paths are relative to it |
-| `library.archive_subfolder` | `music_archive` | leading folder dropped from card paths |
-| `library.field_types` | `{ missing = "int" }` | beets flexible field types (`int`, `float`, `bool`, `date`) |
-| `library.manager_lock` | `~/.local/state/beets-manager/mutate.lock` | beets-manager's lock, held shared while reading |
-| `card.uuid` | none | exFAT UUID of the card, as `XXXX-XXXX` |
-| `card.music_root` | `Music` | card folder for audio and art |
-| `card.playlist_dir` | device: `_explaylist_data` | card folder that the player imports playlists from |
-| `card.protect` | `["System Volume Information", ".Trash-*"]` | top-level globs that `prune-unmanaged` skips |
-| `card.write_chunk_bytes` | `8388608` | bytes written and flushed per step |
-| `card.managed_file_warning` | device: `20000` | managed file count above which `status` warns |
-| `playlists.source_dir` | `~/.local/share/pura-manager/playlists` | playlist TOML files |
-| `playlists.genre_min_albums` | `1` | card albums a genre needs for a playlist |
-| `playlists.genre_name` | `Genre - {genre}` | genre playlist name |
-| `transform.art_max_px` | device: `1000` | longest side of art on the card |
-| `transform.art_jpeg_quality` | `90` | JPEG quality of converted art |
-| `names.replace` | the beets replacements; device: the quarter note | text replaced in every card path component |
-| `resources.workers` | `0` | staging threads; `0` means one per physical core |
-| `resources.nice` | `19` | process niceness |
-| `resources.io_class` | `idle` | I/O class: `none`, `best-effort`, or `idle` |
-| `logging.level` | `INFO` | log level |
-| `logging.max_bytes` | `5242880` | log size before rotation |
-| `logging.backup_count` | `5` | rotated logs kept |
-| `output.heartbeat_seconds` | `10` | progress line interval when stderr is not a terminal that can move its cursor |
+| Key                          | Default                                          | Meaning                                                                       |
+| ---------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `device.model`               | `shanling-m0-pura`                               | player model                                                                  |
+| `library.database`           | `~/.local/share/beets/library.db`                | beets database, opened read-only                                              |
+| `library.directory`          | `~/Music`                                        | beets `directory`; item paths are relative to it                              |
+| `library.archive_subfolder`  | `music_archive`                                  | leading folder dropped from card paths                                        |
+| `library.field_types`        | `{ missing = "int" }`                            | beets flexible field types (`int`, `float`, `bool`, `date`)                   |
+| `library.manager_lock`       | `~/.local/state/beets-manager/mutate.lock`       | beets-manager's lock, held shared while reading                               |
+| `card.uuid`                  | none                                             | exFAT UUID of the card, as `XXXX-XXXX`                                        |
+| `card.music_root`            | `Music`                                          | card folder for audio and art                                                 |
+| `card.playlist_dir`          | device: `_explaylist_data`                       | card folder that the player imports playlists from                            |
+| `card.protect`               | `["System Volume Information", ".Trash-*"]`      | top-level globs that `prune-unmanaged` skips                                  |
+| `card.write_chunk_bytes`     | `8388608`                                        | bytes written and flushed per step                                            |
+| `card.managed_file_warning`  | device: `20000`                                  | managed file count above which `status` warns                                 |
+| `playlists.source_dir`       | `~/.local/share/pura-manager/playlists`          | playlist TOML files                                                           |
+| `playlists.genre_min_albums` | `1`                                              | card albums a genre needs for a playlist                                      |
+| `playlists.genre_name`       | `Genre - {genre}`                                | genre playlist name                                                           |
+| `transform.art_max_px`       | device: `1000`                                   | longest side of art on the card                                               |
+| `transform.art_jpeg_quality` | `90`                                             | JPEG quality of converted art                                                 |
+| `names.replace`              | the beets replacements; device: the quarter note | text replaced in every card path component                                    |
+| `resources.workers`          | `0`                                              | staging threads; `0` means one per physical core                              |
+| `resources.nice`             | `19`                                             | process niceness                                                              |
+| `resources.io_class`         | `idle`                                           | I/O class: `none`, `best-effort`, or `idle`                                   |
+| `logging.level`              | `INFO`                                           | log level                                                                     |
+| `logging.max_bytes`          | `5242880`                                        | log size before rotation                                                      |
+| `logging.backup_count`       | `5`                                              | rotated logs kept                                                             |
+| `output.heartbeat_seconds`   | `10`                                             | progress line interval when stderr is not a terminal that can move its cursor |
 
 ## Card names
 
