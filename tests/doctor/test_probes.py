@@ -8,6 +8,7 @@ from music_manager_runtime.errors import ConfigError, DependencyError
 from music_manager_runtime.testing import (
     FLOCK_HOLDER,
     RecordedRunner,
+    Recording,
     fake_tools,
     hold_lock,
 )
@@ -47,6 +48,10 @@ if TYPE_CHECKING:
 
 UUID = "9C33-6BBD"
 TESTED = {"beets": "2.14.1", "mutagen": "1.48.1", "pillow": "13.0.0"}
+UNREADABLE_LSBLK = (
+    ("*/lsblk", "--version"),
+    Recording(stdout=b"lsblk from util-linux\n"),
+)
 
 
 @dataclass
@@ -58,6 +63,7 @@ class World:
     card_found: bool = True
     lsblk_usable: bool = True
     tools: list[str] = field(default_factory=lambda: ["lsblk", "udisksctl"])
+    recordings: tuple[tuple[tuple[str, ...], Recording], ...] = VERSION_RECORDINGS
     versions: dict[str, str] = field(default_factory=lambda: dict(TESTED))
     unresolvable: set[str] = field(default_factory=set[str])
 
@@ -74,7 +80,7 @@ class World:
             dirs=dirs,
             dependencies=inspect_programs(
                 PROGRAMS,
-                RecordedRunner(VERSION_RECORDINGS),
+                RecordedRunner(self.recordings),
                 fake_tools(self.root / "bin", self.tools),
             ),
             version_of=self.versions.__getitem__,
@@ -141,6 +147,10 @@ def _missing_tool(world: World) -> None:
     world.tools.remove("udisksctl")
 
 
+def _unreadable_lsblk_version(world: World) -> None:
+    world.recordings = (UNREADABLE_LSBLK, *VERSION_RECORDINGS)
+
+
 def _old_beets(world: World) -> None:
     world.versions["beets"] = "2.13.0"
 
@@ -187,6 +197,7 @@ CASES: list[tuple[type[Probe], Callable[[World], None], str]] = [
     (ConfigProbe, _bad_config, "fail"),
     (ToolsProbe, _no_change, "ok"),
     (ToolsProbe, _missing_tool, "fail"),
+    (ToolsProbe, _unreadable_lsblk_version, "fail"),
     (VersionsProbe, _no_change, "ok"),
     (VersionsProbe, _old_beets, "warn"),
     (LibraryProbe, _no_change, "ok"),
@@ -229,6 +240,13 @@ def test_probe(
     world = _world(tmp_path)
     arrange(world)
     assert probe().run(world.facts()).status == status
+
+
+def test_tools_names_each_version_with_its_supported_range(tmp_path: Path) -> None:
+    detail = ToolsProbe().run(_world(tmp_path).facts()).detail
+    assert detail == (
+        "lsblk 2.41.2 (supported >=2.37); udisksctl 2.10.1 (supported >=2.1.3)"
+    )
 
 
 def test_unresolvable(tmp_path: Path) -> None:

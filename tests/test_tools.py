@@ -48,3 +48,23 @@ def test_each_program_is_judged_by_the_version_it_prints(
     search_path = fake_tools(tmp_path, [program.tool])
     (status,) = inspect_programs([program], runner, search_path).statuses
     assert (status.severity, str(status.version)) == expected
+
+
+# Each program declares a range, so a version it cannot read is a failure.
+@pytest.mark.parametrize(
+    ("program", "stdout"),
+    [
+        (LSBLK, b"lsblk from util-linux\n"),
+        (LSBLK, b"lsblk from util-linux 2.x\n"),
+        (UDISKSCTL, b""),
+        (UDISKSCTL, UDISKS_MANAGER % b"unknown"),
+    ],
+)
+def test_an_unreadable_version_fails(
+    tmp_path: Path, program: ExternalProgram[Tool], stdout: bytes
+) -> None:
+    pattern = (f"*/{program.tool}", *program.arguments)
+    runner = RecordedRunner([(pattern, Recording(stdout=stdout))])
+    search_path = fake_tools(tmp_path, [program.tool])
+    (status,) = inspect_programs([program], runner, search_path).statuses
+    assert status.severity == "failure"
