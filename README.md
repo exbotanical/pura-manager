@@ -186,5 +186,6 @@ stops the commit so that the change can be staged. The commit-msg hook rejects a
 message that breaks the Conventional Commits rules of
 `@commitlint/config-conventional`, which `[tool.commitizen]` in `pyproject.toml`
 encodes. GitHub Actions runs `scripts/check.bash` on each push to `master` and on
-each pull request against `master`, and a second job runs every hook on every
-file.
+each pull request against `master`. A second job runs every hook on every file
+and, on a pull request, applies the commit-msg rules to each commit of the pull
+request.
