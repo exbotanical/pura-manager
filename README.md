@@ -154,6 +154,7 @@ pura-manager verify                                # re-hashes the card files
 pura-manager prune-unmanaged --dry-run
 pura-manager doctor
 pura-manager eject
+pura-manager completion                            # prints the bash completion script
 ```
 
 The global options `--config PATH`, `-v`, and `-q` go before the command.

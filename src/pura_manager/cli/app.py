@@ -44,6 +44,11 @@ COMMANDS: tuple[CommandEntry, ...] = (
         "pura_manager.cli.commands.eject:app",
         "Write back, unmount, and power off the card.",
     ),
+    (
+        "completion",
+        "pura_manager.cli.commands.completion:app",
+        "Print the bash completion script.",
+    ),
 )
 
 app = command_app(
